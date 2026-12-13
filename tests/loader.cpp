@@ -1,6 +1,20 @@
 // Runs the tests, which live in the stand-in ScriptHookV.dll.
 #include <windows.h>
 
+// A copy of the game's code that brings back adverts, for the menu to find. It is
+// never run. Its last part sets a flag 4096 bytes on, also in here.
+__attribute__((section(".text"), used)) unsigned char advertCode[8192] = {
+	0x83, 0xBF, 0x54, 0x18, 0x00, 0x00, 0x05, 0x72, 0x15, 0xC6, 0x87, 0x35, 0x18, 0x00, 0x00, 0x01,
+	0xC6, 0x05, 0x00, 0x10, 0x00, 0x00, 0x01, 0x31, 0xF6,
+};
+
+extern "C" __declspec(dllexport) unsigned char *advert_code()
+{
+	DWORD before; // the flag can be written to in the game
+	VirtualProtect(advertCode, sizeof advertCode, PAGE_EXECUTE_READWRITE, &before);
+	return advertCode;
+}
+
 int main()
 {
 	HMODULE dll = LoadLibraryA("ScriptHookV.dll");

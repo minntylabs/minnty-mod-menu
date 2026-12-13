@@ -1,5 +1,4 @@
-// Self Radio: tuned to by default in every vehicle, without adverts, and
-// skipping its tracks.
+// Self Radio: tuned to by default in every vehicle, and skipping its tracks.
 #pragma once
 
 void skip_radio_track();

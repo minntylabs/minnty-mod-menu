@@ -8,6 +8,7 @@
 #include "menu/pages.h"
 #include "player/player.h"
 #include "player/weapons.h"
+#include "vehicle/adverts.h"
 #include "vehicle/auto_camera.h"
 #include "vehicle/driving.h"
 #include "vehicle/protection.h"
@@ -28,6 +29,7 @@ static void run()
 		update_weapons();
 		update_protection();
 		update_driving();
+		update_adverts();
 		update_radio();
 		update_auto_camera();
 		update_clock();

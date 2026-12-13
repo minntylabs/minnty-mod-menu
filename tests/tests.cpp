@@ -259,31 +259,25 @@ void test_time_and_weather()
 	press(VK_F9);
 }
 
-void test_skipping_adverts()
+void test_skipping_adverts(unsigned char *code)
 {
-	const UINT64 musicOnly = 0x774BD811F656A122;
-	auto set_to = [&](bool on) {
-		auto &made = calls[musicOnly];
-		return made.size() == 1 && (made[0][1] & 1) == on &&
-		       strcmp(reinterpret_cast<const char *>(made[0][0]), "RADIO_19_USER") == 0;
-	};
-	world.inVehicle = 0;
-	frames(2);
-	world.cars[900] = {};
-	world.inVehicle = 900;
-	frames(3);
-	CHECK(set_to(true)); // once for each vehicle
+	unsigned char &jump = code[7], &flag = code[23 + 4096];
+	CHECK(jump == 0xEB && flag == 0); // done since the start
 
 	open_at(6);
 	CHECK(shows("SKIP ADVERTS"));
 	save_drawing("misc");
 	down(2);
 	press(VK_NUMPAD5);
-	CHECK(set_to(false));
+	frames(1);
+	CHECK(jump == 0x72); // as the game had it
+	flag = 1;
 	frames(2);
-	CHECK(calls[musicOnly].empty()); // left alone while off
+	CHECK(flag == 1); // left alone while off
 	press(VK_NUMPAD5);
-	CHECK(set_to(true));
+	frames(1);
+	CHECK(jump == 0xEB && flag == 0);
+	CHECK(code[6] == 5 && code[8] == 0x15);
 	press(VK_F9);
 }
 
@@ -309,6 +303,9 @@ void test_saved_switches(bool secondRun)
 extern "C" int run_tests()
 {
 	const bool secondRun = strstr(GetCommandLineA(), "again") != nullptr;
+	auto advert_code = reinterpret_cast<unsigned char *(*)()>(GetProcAddress(GetModuleHandleA(nullptr), "advert_code"));
+	unsigned char *advertCode = advert_code();
+	advertCode[23 + 4096] = 1;
 	if (!load_menu())
 	{
 		printf("the menu didn't load\n");
@@ -326,7 +323,7 @@ extern "C" int run_tests()
 		test_knocking_aside();
 		test_rainy_ride();
 		test_time_and_weather();
-		test_skipping_adverts();
+		test_skipping_adverts(advertCode);
 	}
 	test_saved_switches(secondRun);
 	printf("%s run: %d failed\n", secondRun ? "second" : "first", failures);

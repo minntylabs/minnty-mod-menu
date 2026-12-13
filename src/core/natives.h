@@ -143,7 +143,6 @@ inline int GET_NUM_UNLOCKED_RADIO_STATIONS() { return detail::call<int>(0xF1620E
 inline const char *GET_RADIO_STATION_NAME(int index) { return detail::call<const char *>(0xB28ECA15046CA8B9, index); }
 inline void SET_VEH_RADIO_STATION(Vehicle vehicle, const char *station) { detail::call<void>(0x1B9C0099CB942AC6, vehicle, station); }
 inline void SET_RADIO_TO_STATION_NAME(const char *station) { detail::call<void>(0xC69EDA28699D5107, station); }
-inline void SET_RADIO_STATION_MUSIC_ONLY(const char *station, bool on) { detail::call<void>(0x774BD811F656A122, station, on); }
 inline bool IS_RADIO_RETUNING() { return detail::call<bool>(0xA151A7394A214E65); }
 inline bool DOES_PLAYER_VEH_HAVE_RADIO() { return detail::call<bool>(0x109697E2FFBAC8A1); }
 inline void PLAY_SOUND_FRONTEND(int id, const char *name, const char *set) { detail::call<void>(0x67C540AA08E4A6F5, id, name, set, true); }

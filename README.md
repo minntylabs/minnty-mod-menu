@@ -43,7 +43,7 @@ which isn't included. Don't use it online.
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
 | | SELF RADIO FIRST | Every vehicle starts on Self Radio |
-| | SKIP ADVERTS | Asks the game to play only music on Self Radio |
+| | SKIP ADVERTS | Keeps adverts off Self Radio, when the game's Self Radio setting is Sequential or Random |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
 Jump, boost and knock aside work in cars and on motorbikes. On the keyboard, jump
@@ -82,6 +82,9 @@ Worth knowing:
   open it, F9 must only close it, and going back must do nothing in the main menu.
 - The game has no script function for a vehicle's mass, so `ramming.cpp` throws the
   other vehicle and gives the player's its speed back.
+- The game brings adverts back to Self Radio when songs fail to start, and no script
+  function stops that, so `adverts.cpp` changes one byte of the game's code in memory.
+  A game update could move that code: then it changes nothing, and says so.
 - The boost is a push, not a set speed, so that hills still slow it.
 
 ## Licence
