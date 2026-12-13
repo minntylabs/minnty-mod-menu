@@ -58,17 +58,17 @@ void test_opening_and_closing()
 	CHECK(screen.empty());
 	press(VK_NUMPAD2); // ignored while closed
 	press(VK_F4);
-	CHECK(shows("CHEAT MENU"));
+	CHECK(shows("MINNTY MOD MENU"));
 	save_drawing("main");
 	press(VK_F4); // only opens
-	CHECK(shows("CHEAT MENU"));
+	CHECK(shows("MINNTY MOD MENU"));
 	press(VK_BACK); // does nothing here
-	CHECK(shows("CHEAT MENU"));
+	CHECK(shows("MINNTY MOD MENU"));
 	choose(1);
 	CHECK(shows("PLAYER") && shows("NEVER WANTED"));
 	save_drawing("player");
 	press(VK_BACK);
-	CHECK(shows("CHEAT MENU") && shows("RAINY RIDE"));
+	CHECK(shows("MINNTY MOD MENU") && shows("RAINY RIDE"));
 	press(VK_NUMPAD5);
 	frames(1);
 	CHECK(shows("NEVER WANTED")); // the selection was remembered
@@ -259,10 +259,38 @@ void test_time_and_weather()
 	press(VK_F9);
 }
 
+void test_skipping_adverts()
+{
+	const UINT64 musicOnly = 0x774BD811F656A122;
+	auto set_to = [&](bool on) {
+		auto &made = calls[musicOnly];
+		return made.size() == 1 && (made[0][1] & 1) == on &&
+		       strcmp(reinterpret_cast<const char *>(made[0][0]), "RADIO_19_USER") == 0;
+	};
+	world.inVehicle = 0;
+	frames(2);
+	world.cars[900] = {};
+	world.inVehicle = 900;
+	frames(3);
+	CHECK(set_to(true)); // once for each vehicle
+
+	open_at(6);
+	CHECK(shows("SKIP ADVERTS"));
+	save_drawing("misc");
+	down(2);
+	press(VK_NUMPAD5);
+	CHECK(set_to(false));
+	frames(2);
+	CHECK(calls[musicOnly].empty()); // left alone while off
+	press(VK_NUMPAD5);
+	CHECK(set_to(true));
+	press(VK_F9);
+}
+
 void test_saved_switches(bool secondRun)
 {
 	char path[MAX_PATH];
-	GetFullPathNameA("CheatMenuSwitches.ini", MAX_PATH, path, nullptr);
+	GetFullPathNameA("MinntyModMenuSwitches.ini", MAX_PATH, path, nullptr);
 	if (!secondRun)
 		WritePrivateProfileStringA("Switches", "NeverWanted", "1", path);
 	else
@@ -298,6 +326,7 @@ extern "C" int run_tests()
 		test_knocking_aside();
 		test_rainy_ride();
 		test_time_and_weather();
+		test_skipping_adverts();
 	}
 	test_saved_switches(secondRun);
 	printf("%s run: %d failed\n", secondRun ? "second" : "first", failures);

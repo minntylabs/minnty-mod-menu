@@ -1,4 +1,4 @@
-// A stand-in for Script Hook V and the game: it loads the real CheatMenu.asi,
+// A stand-in for Script Hook V and the game: it loads the real MinntyModMenu.asi,
 // answers the script functions from a small pretend world, and records the calls.
 #pragma once
 

@@ -5,9 +5,9 @@ set -e
 cd "$(dirname "$0")/.."
 ./build.sh
 mkdir -p tests/build
-cp CheatMenu.asi CheatMenu.ini tests/build/
+cp MinntyModMenu.asi MinntyModMenu.ini tests/build/
 cd tests/build
-rm -f CheatMenuSwitches.ini
+rm -f MinntyModMenuSwitches.ini
 compile="x86_64-w64-mingw32-g++ -std=c++17 -O1 -Wall -Wextra -Wno-cast-function-type -static"
 $compile -shared -o ScriptHookV.dll ../fake_game.cpp ../tests.cpp ../script_hook.def
 $compile -o tests.exe ../loader.cpp

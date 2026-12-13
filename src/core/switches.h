@@ -22,6 +22,7 @@ inline Switch boost = {"BOOST WITH A", "Boost", true};
 inline Switch knockAside = {"KNOCK ASIDE", "KnockAside", true};
 
 inline Switch selfRadioFirst = {"SELF RADIO FIRST", "SelfRadioFirst", true};
+inline Switch skipAdverts = {"SKIP ADVERTS", "SkipAdverts", true};
 inline Switch autoCamera = {"AUTO CAMERA", "AutoCamera", true};
 
 // Not saved, as they change the world rather than how the player plays.

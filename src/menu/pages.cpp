@@ -96,6 +96,7 @@ Page misc_page()
 	return {"MISC", {
 		{"NEXT RADIO TRACK", skip_radio_track},
 		switch_item(switches::selfRadioFirst),
+		switch_item(switches::skipAdverts),
 		switch_item(switches::autoCamera),
 	}};
 }
@@ -104,7 +105,7 @@ Page misc_page()
 
 Page main_page(Menu &menu)
 {
-	return {"CHEAT MENU", {
+	return {"MINNTY MOD MENU", {
 		{"RAINY RIDE", start_rainy_ride},
 		page_item(menu, "PLAYER", player_page),
 		page_item(menu, "WEAPON", weapon_page),

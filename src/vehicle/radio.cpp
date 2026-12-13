@@ -28,6 +28,12 @@ struct Tuning
 	DWORD giveUp = 0;
 } tuning;
 
+struct Adverts
+{
+	bool skipped = false;
+	Vehicle vehicle = 0; // the one the player was in when this was last set
+} adverts;
+
 bool keyHeld = false;
 DWORD keyReleaseTime;
 
@@ -55,6 +61,12 @@ bool vehicle_has_radio()
 	return native::DOES_PLAYER_VEH_HAVE_RADIO();
 }
 
+Vehicle current_vehicle()
+{
+	Ped ped = native::PLAYER_PED_ID();
+	return native::IS_PED_IN_ANY_VEHICLE(ped, false) ? native::GET_VEHICLE_PED_IS_IN(ped, false) : 0;
+}
+
 void press_next_track(bool down)
 {
 	INPUT input = {};
@@ -63,6 +75,16 @@ void press_next_track(bool down)
 	input.ki.dwFlags = KEYEVENTF_SCANCODE | (down ? 0 : KEYEVENTF_KEYUP);
 	SendInput(1, &input, sizeof input);
 	keyHeld = down;
+}
+
+// Set again in each vehicle, in case loading a saved game or a mission undid it.
+void update_adverts()
+{
+	const bool skip = switches::skipAdverts.on;
+	Vehicle vehicle = current_vehicle();
+	if (skip == adverts.skipped && (!skip || vehicle == adverts.vehicle)) return;
+	adverts = {skip, vehicle};
+	native::SET_RADIO_STATION_MUSIC_ONLY(kSelfRadio, skip);
 }
 
 // Makes Self Radio the station that the vehicle starts on.
@@ -85,7 +107,7 @@ void update_default_station()
 		if (entering && switches::selfRadioFirst.on && self_radio_available()) preset_vehicle(entering);
 	}
 
-	Vehicle vehicle = native::IS_PED_IN_ANY_VEHICLE(ped, false) ? native::GET_VEHICLE_PED_IS_IN(ped, false) : 0;
+	Vehicle vehicle = current_vehicle();
 	if (vehicle != tuning.vehicle)
 	{
 		tuning.vehicle = vehicle;
@@ -130,5 +152,6 @@ void skip_radio_track()
 void update_radio()
 {
 	if (keyHeld && GetTickCount() >= keyReleaseTime) press_next_track(false);
+	update_adverts(); // first, so that the station doesn't start with one
 	update_default_station();
 }

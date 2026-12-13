@@ -1,4 +1,4 @@
-# Cheat menu for GTA V
+# Minnty Mod Menu for GTA V
 
 A small cheat menu for the story mode of GTA V Enhanced, made for playing with a
 controller. It needs [Script Hook V](https://www.dev-c.com/gtav/scripthookv/),
@@ -8,7 +8,7 @@ which isn't included. Don't use it online.
 
 1. Install Script Hook V. Remove its `NativeTrainer.asi` from the game folder, as
    that answers to the same key.
-2. Copy `CheatMenu.asi` and `CheatMenu.ini` to the game folder.
+2. Copy `MinntyModMenu.asi` and `MinntyModMenu.ini` to the game folder.
 3. Restart the game.
 
 ## Using it
@@ -43,21 +43,22 @@ which isn't included. Don't use it online.
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
 | | SELF RADIO FIRST | Every vehicle starts on Self Radio |
+| | SKIP ADVERTS | Asks the game to play only music on Self Radio |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
 Jump, boost and knock aside work in cars and on motorbikes. On the keyboard, jump
 is the up arrow and boost is X.
 
 Switches stay as they were left when the game restarts, in
-`CheatMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
+`MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
 How the jump, boost and knock aside feel, and RAINY RIDE's motorbike, are set in
-`CheatMenu.ini`, which can be changed while playing.
+`MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building
 
-`./build.sh` makes `CheatMenu.asi`. It needs MinGW (`x86_64-w64-mingw32-g++`).
+`./build.sh` makes `MinntyModMenu.asi`. It needs MinGW (`x86_64-w64-mingw32-g++`).
 
 `tests/run.sh` also tests it without the game, under Wine, against a stand-in for
 Script Hook V with a small pretend world and no real physics. `tests/preview.py`

@@ -167,7 +167,7 @@ float as_float(UINT64 argument)
 bool load_menu()
 {
 	testFiber = ConvertThreadToFiber(nullptr);
-	if (!LoadLibraryA("CheatMenu.asi") || !script || !keyHandler) return false;
+	if (!LoadLibraryA("MinntyModMenu.asi") || !script || !keyHandler) return false;
 	scriptFiber = CreateFiber(0, script_fiber, nullptr);
 	return true;
 }

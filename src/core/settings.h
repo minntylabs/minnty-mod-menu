@@ -1,4 +1,4 @@
-// Settings from CheatMenu.ini, beside the .asi.
+// Settings from MinntyModMenu.ini, beside the .asi.
 #pragma once
 
 #include <string>

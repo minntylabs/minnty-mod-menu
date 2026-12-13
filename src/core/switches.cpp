@@ -10,10 +10,10 @@ Switch *const all[] = {
 	&switches::playerInvincible, &switches::neverWanted, &switches::allWeapons,
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,
-	&switches::selfRadioFirst, &switches::autoCamera,
+	&switches::selfRadioFirst, &switches::skipAdverts, &switches::autoCamera,
 };
 
-// Apart from CheatMenu.ini, which is for editing by hand.
+// Apart from MinntyModMenu.ini, which is for editing by hand.
 std::string saved_file()
 {
 	return file_beside_module("Switches.ini");
