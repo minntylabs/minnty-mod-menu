@@ -1,0 +1,181 @@
+// The game's own script functions ("natives") that the menu uses, under their
+// official names. Each is called by its identifier through Script Hook V.
+// Identifiers are from ScriptHookVDotNet: see THIRD_PARTY_NOTICES.md.
+#pragma once
+
+#include "core/script_hook.h"
+
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
+
+using Hash = std::uint32_t;
+using Entity = int;
+using Ped = Entity;
+using Vehicle = Entity;
+using Player = int;
+
+// The game gives each number 8 bytes.
+struct Vector3
+{
+	alignas(8) float x;
+	alignas(8) float y;
+	alignas(8) float z;
+};
+
+namespace native {
+
+namespace detail {
+
+template <typename T>
+void push(T value)
+{
+	static_assert(sizeof(T) <= sizeof(UINT64), "an argument must fit in 64 bits");
+	UINT64 slot = 0;
+	std::memcpy(&slot, &value, sizeof value);
+	shv::nativePush(slot);
+}
+
+template <typename Result, typename... Arguments>
+Result call(UINT64 identifier, Arguments... arguments)
+{
+	shv::nativeInit(identifier);
+	(push(arguments), ...);
+	const UINT64 *returned = shv::nativeCall();
+	if constexpr (std::is_same_v<Result, bool>)
+		return (*returned & 0xFF) != 0; // the rest can be leftovers
+	else if constexpr (!std::is_void_v<Result>)
+	{
+		Result result;
+		std::memcpy(&result, returned, sizeof result);
+		return result;
+	}
+}
+
+} // namespace detail
+
+// Player
+inline Player PLAYER_ID() { return detail::call<Player>(0x4F8644AF03D0E0D6); }
+inline Ped PLAYER_PED_ID() { return detail::call<Ped>(0xD80958FC74E988A6); }
+inline bool IS_PLAYER_CONTROL_ON(Player player) { return detail::call<bool>(0x49C32D60007AFA47, player); }
+inline void SET_PLAYER_INVINCIBLE(Player player, bool on) { detail::call<void>(0x239528EACDC3E7DE, player, on); }
+inline int GET_PLAYER_WANTED_LEVEL(Player player) { return detail::call<int>(0xE28E54788CE8F12D, player); }
+inline void SET_PLAYER_WANTED_LEVEL(Player player, int stars, bool notInMissions) { detail::call<void>(0x39FF19C64EF7DA5B, player, stars, notInMissions); }
+inline void SET_PLAYER_WANTED_LEVEL_NOW(Player player, bool notInMissions) { detail::call<void>(0xE0A7D1E497FFCD6F, player, notInMissions); }
+inline void CLEAR_PLAYER_WANTED_LEVEL(Player player) { detail::call<void>(0xB302540597885499, player); }
+
+// People
+inline bool IS_PED_IN_ANY_VEHICLE(Ped ped, bool countGettingIn) { return detail::call<bool>(0x997ABD671D25CA0B, ped, countGettingIn); }
+inline Vehicle GET_VEHICLE_PED_IS_IN(Ped ped, bool lastOne) { return detail::call<Vehicle>(0x9A9112A0FE9A4713, ped, lastOne); }
+inline Vehicle GET_VEHICLE_PED_IS_TRYING_TO_ENTER(Ped ped) { return detail::call<Vehicle>(0x814FA8BE5449445D, ped); }
+inline Ped GET_PED_IN_VEHICLE_SEAT(Vehicle vehicle, int seat) { return detail::call<Ped>(0xBB40DD2270B65366, vehicle, seat, false); }
+inline void SET_PED_INTO_VEHICLE(Ped ped, Vehicle vehicle, int seat) { detail::call<void>(0xF75B0D629E1C063D, ped, vehicle, seat); }
+inline void SET_PED_CONFIG_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0x1913FE4CBF41C463, ped, flag, on); }
+inline void SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(Ped ped, int when) { detail::call<void>(0x7A6535691B477C48, ped, when); }
+
+// Weapons
+inline bool IS_WEAPON_VALID(Hash weapon) { return detail::call<bool>(0x937C71165CF334B3, weapon); }
+inline bool HAS_PED_GOT_WEAPON(Ped ped, Hash weapon) { return detail::call<bool>(0x8DECB02F88F428BC, ped, weapon, false); }
+inline void GIVE_WEAPON_TO_PED(Ped ped, Hash weapon, int ammo, bool hidden, bool inHand) { detail::call<void>(0xBF0FD6E56C964FCB, ped, weapon, ammo, hidden, inHand); }
+
+// Anything in the world
+inline bool DOES_ENTITY_EXIST(Entity entity) { return detail::call<bool>(0x7239B21A38F536BA, entity); }
+inline bool IS_ENTITY_IN_AIR(Entity entity) { return detail::call<bool>(0x886E37EC497200B6, entity); }
+inline bool IS_ENTITY_TOUCHING_ENTITY(Entity entity, Entity other) { return detail::call<bool>(0x17FFC1B2BA35A494, entity, other); }
+inline Hash GET_ENTITY_MODEL(Entity entity) { return detail::call<Hash>(0x9F47B058362C84B5, entity); }
+inline Vector3 GET_ENTITY_COORDS(Entity entity, bool alive) { return detail::call<Vector3>(0x3FEF770D40960D5A, entity, alive); }
+inline float GET_ENTITY_HEADING(Entity entity) { return detail::call<float>(0xE83D4F9BA2A38914, entity); }
+inline Vector3 GET_ENTITY_FORWARD_VECTOR(Entity entity) { return detail::call<Vector3>(0x0A794A5A57F8DF91, entity); }
+inline Vector3 GET_ENTITY_VELOCITY(Entity entity) { return detail::call<Vector3>(0x4805D2B1D8CF94A9, entity); }
+inline void SET_ENTITY_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x1C99BB7B6E96D16F, entity, x, y, z); }
+inline Vector3 GET_ENTITY_ROTATION_VELOCITY(Entity entity) { return detail::call<Vector3>(0x213B91045D09B983, entity); }
+inline void SET_ENTITY_ANGULAR_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x8339643499D1222E, entity, x, y, z); }
+inline Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity entity, float x, float y, float z) { return detail::call<Vector3>(0x1899F328B0E12848, entity, x, y, z); }
+inline Vector3 GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(Entity entity, float x, float y, float z) { return detail::call<Vector3>(0x2274BC1C4885E333, entity, x, y, z); }
+inline void SET_ENTITY_INVINCIBLE(Entity entity, bool on) { detail::call<void>(0x3882114BDE571AD4, entity, on); }
+inline void SET_ENTITY_PROOFS(Entity entity, bool bullets, bool fire, bool explosions, bool collisions, bool melee, bool steam, bool unknown, bool drowning)
+{
+	detail::call<void>(0xFAEE099C6F890BB8, entity, bullets, fire, explosions, collisions, melee, steam, unknown, drowning);
+}
+
+// Models
+inline bool IS_MODEL_IN_CDIMAGE(Hash model) { return detail::call<bool>(0x35B9E0803292B641, model); }
+inline bool IS_MODEL_A_VEHICLE(Hash model) { return detail::call<bool>(0x19AAC8F07BFEC53E, model); }
+inline void REQUEST_MODEL(Hash model) { detail::call<void>(0x963D27A58DF860AC, model); }
+inline bool HAS_MODEL_LOADED(Hash model) { return detail::call<bool>(0x98A4EB5D89A0C952, model); }
+inline void SET_MODEL_AS_NO_LONGER_NEEDED(Hash model) { detail::call<void>(0xE532F5D78798DAAB, model); }
+inline void GET_MODEL_DIMENSIONS(Hash model, Vector3 *low, Vector3 *high) { detail::call<void>(0x03E8D3D5F549087A, model, low, high); }
+
+// Vehicles
+inline Vehicle CREATE_VEHICLE(Hash model, float x, float y, float z, float heading) { return detail::call<Vehicle>(0xAF35D0D2583051B0, model, x, y, z, heading, false, false, false); }
+inline void SET_VEHICLE_AS_NO_LONGER_NEEDED(Vehicle *vehicle) { detail::call<void>(0x629BFA74418D6239, vehicle); }
+inline bool SET_VEHICLE_ON_GROUND_PROPERLY(Vehicle vehicle) { return detail::call<bool>(0x49733E92263139D1, vehicle, 5.0f); }
+inline void SET_VEHICLE_ENGINE_ON(Vehicle vehicle, bool on, bool atOnce, bool noAutoStart) { detail::call<void>(0x2497C4717C8B881E, vehicle, on, atOnce, noAutoStart); }
+inline void SET_VEHICLE_DIRT_LEVEL(Vehicle vehicle, float dirt) { detail::call<void>(0x79D3B596FE44EE8B, vehicle, dirt); }
+inline void SET_VEHICLE_TYRES_CAN_BURST(Vehicle vehicle, bool can) { detail::call<void>(0xEB9DC3C7D8596C46, vehicle, can); }
+inline void SET_VEHICLE_WHEELS_CAN_BREAK(Vehicle vehicle, bool can) { detail::call<void>(0x29B18B4FD460CA8F, vehicle, can); }
+inline void SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(Vehicle vehicle, bool can) { detail::call<void>(0x4C7028F78FFD3681, vehicle, can); }
+inline void SET_VEHICLE_DAMAGE(Vehicle vehicle, float x, float y, float z, float damage, float radius, bool focused) { detail::call<void>(0xA1DD317EA8FD4F29, vehicle, x, y, z, damage, radius, focused); }
+inline void SMASH_VEHICLE_WINDOW(Vehicle vehicle, int window) { detail::call<void>(0x9E5B5E4D2CCD2259, vehicle, window); }
+inline float GET_VEHICLE_BODY_HEALTH(Vehicle vehicle) { return detail::call<float>(0xF271147EB7B40F12, vehicle); }
+inline void SET_VEHICLE_BODY_HEALTH(Vehicle vehicle, float health) { detail::call<void>(0xB77D05AC8C78AADB, vehicle, health); }
+inline float GET_VEHICLE_ENGINE_HEALTH(Vehicle vehicle) { return detail::call<float>(0xC45D23BAF168AAB8, vehicle); }
+inline void SET_VEHICLE_ENGINE_HEALTH(Vehicle vehicle, float health) { detail::call<void>(0x45F6D8EEF34ABEF1, vehicle, health); }
+inline void SET_VEHICLE_UNDRIVEABLE(Vehicle vehicle, bool on) { detail::call<void>(0x8ABA6AF54B942B95, vehicle, on); }
+inline float GET_VEHICLE_MODEL_ESTIMATED_MAX_SPEED(Hash model) { return detail::call<float>(0xF417C2502FFFED43, model); }
+inline int GET_VEHICLE_CLASS_FROM_NAME(Hash model) { return detail::call<int>(0xDEDF1C8BD47C2200, model); }
+inline const char *GET_DISPLAY_NAME_FROM_VEHICLE_MODEL(Hash model) { return detail::call<const char *>(0xB215AAC32D25D019, model); }
+inline bool IS_THIS_MODEL_A_CAR(Hash model) { return detail::call<bool>(0x7F6DB52EEFC96DF8, model); }
+inline bool IS_THIS_MODEL_A_BIKE(Hash model) { return detail::call<bool>(0xB50C0B0CEDC6CE84, model); }
+inline bool IS_THIS_MODEL_A_QUADBIKE(Hash model) { return detail::call<bool>(0x39DAC362EE65FA28, model); }
+inline bool IS_THIS_MODEL_A_TRAIN(Hash model) { return detail::call<bool>(0xAB935175B22E822B, model); }
+
+// Controls and camera
+inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detail::call<void>(0xFE99B66D079CF6BC, group, control, disable); }
+inline bool IS_DISABLED_CONTROL_PRESSED(int group, int control) { return detail::call<bool>(0xE2587F8CBBD87B1D, group, control); }
+inline bool IS_DISABLED_CONTROL_JUST_PRESSED(int group, int control) { return detail::call<bool>(0x91AEF906BCA88877, group, control); }
+inline float GET_DISABLED_CONTROL_NORMAL(int group, int control) { return detail::call<float>(0x11E65974A982637C, group, control); }
+inline void SET_CAM_VIEW_MODE_FOR_CONTEXT(int situation, int view) { detail::call<void>(0x2A2173E46DAECD12, situation, view); }
+
+// Radio and sound
+inline const char *GET_PLAYER_RADIO_STATION_NAME() { return detail::call<const char *>(0xF6D733C32076AD03); }
+inline int GET_NUM_UNLOCKED_RADIO_STATIONS() { return detail::call<int>(0xF1620ECB50E01DE7); }
+inline const char *GET_RADIO_STATION_NAME(int index) { return detail::call<const char *>(0xB28ECA15046CA8B9, index); }
+inline void SET_VEH_RADIO_STATION(Vehicle vehicle, const char *station) { detail::call<void>(0x1B9C0099CB942AC6, vehicle, station); }
+inline void SET_RADIO_TO_STATION_NAME(const char *station) { detail::call<void>(0xC69EDA28699D5107, station); }
+inline bool IS_RADIO_RETUNING() { return detail::call<bool>(0xA151A7394A214E65); }
+inline bool DOES_PLAYER_VEH_HAVE_RADIO() { return detail::call<bool>(0x109697E2FFBAC8A1); }
+inline void PLAY_SOUND_FRONTEND(int id, const char *name, const char *set) { detail::call<void>(0x67C540AA08E4A6F5, id, name, set, true); }
+
+// Time and weather
+inline float GET_FRAME_TIME() { return detail::call<float>(0x15C40837039FFAF7); }
+inline int GET_CLOCK_HOURS() { return detail::call<int>(0x25223CA6B4D20B7F); }
+inline int GET_CLOCK_MINUTES() { return detail::call<int>(0x13D2B8ADD79640F2); }
+inline int GET_CLOCK_SECONDS() { return detail::call<int>(0x494E97C2EF27C470); }
+inline void SET_CLOCK_TIME(int hours, int minutes, int seconds) { detail::call<void>(0x47C3B5848C3E45D8, hours, minutes, seconds); }
+inline void ADD_TO_CLOCK_TIME(int hours, int minutes, int seconds) { detail::call<void>(0xD716F30D8C8980E2, hours, minutes, seconds); }
+inline void PAUSE_CLOCK(bool paused) { detail::call<void>(0x4055E40BD2DBEC1D, paused); }
+inline void SET_WEATHER_TYPE_NOW_PERSIST(const char *type) { detail::call<void>(0xED712CA327900C8A, type); }
+inline void CLEAR_WEATHER_TYPE_PERSIST() { detail::call<void>(0xCCC39339BEF76CF5); }
+inline void SET_OVERRIDE_WEATHER(const char *type) { detail::call<void>(0xA43D5C6FE51ADBEF, type); }
+inline void CLEAR_OVERRIDE_WEATHER() { detail::call<void>(0x338D2E3477711050); }
+
+// Text and drawing
+inline bool DOES_TEXT_LABEL_EXIST(const char *label) { return detail::call<bool>(0xAC09CA973C564252, label); }
+// The text for a label, in the player's language. Once misnamed in the community's lists.
+inline const char *GET_FILENAME_FOR_AUDIO_CONVERSATION(const char *label) { return detail::call<const char *>(0x7B5280EBA9840C72, label); }
+inline void DRAW_RECT(float x, float y, float width, float height, int r, int g, int b, int alpha) { detail::call<void>(0x3A618A217E5154F0, x, y, width, height, r, g, b, alpha, false); }
+inline void SET_TEXT_FONT(int font) { detail::call<void>(0x66E0276CC5F6B9DA, font); }
+inline void SET_TEXT_SCALE(float unused, float scale) { detail::call<void>(0x07C837F9A01C34C9, unused, scale); }
+inline void SET_TEXT_COLOUR(int r, int g, int b, int alpha) { detail::call<void>(0xBE6B23FFA53FB442, r, g, b, alpha); }
+inline void SET_TEXT_CENTRE(bool on) { detail::call<void>(0xC02F4DBFB51D988B, on); }
+inline void SET_TEXT_RIGHT_JUSTIFY(bool on) { detail::call<void>(0x6B3C4650BC8BEE47, on); }
+inline void SET_TEXT_WRAP(float left, float right) { detail::call<void>(0x63145D9C883A1A70, left, right); }
+inline void SET_TEXT_DROPSHADOW(int distance, int r, int g, int b, int alpha) { detail::call<void>(0x465C84BC39F1C351, distance, r, g, b, alpha); }
+inline void SET_TEXT_EDGE(int width, int r, int g, int b, int alpha) { detail::call<void>(0x441603240D202FA6, width, r, g, b, alpha); }
+inline float GET_RENDERED_CHARACTER_HEIGHT(float scale, int font) { return detail::call<float>(0xDB88A37483346780, scale, font); }
+inline void BEGIN_TEXT_COMMAND_DISPLAY_TEXT(const char *format) { detail::call<void>(0x25FBB336DF1804CB, format); }
+inline void ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME(const char *text) { detail::call<void>(0x6C188BE134E074AA, text); }
+inline void END_TEXT_COMMAND_DISPLAY_TEXT(float left, float top) { detail::call<void>(0xCD015E5BB0D96A57, left, top, 0); }
+
+} // namespace native

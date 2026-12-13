@@ -1,0 +1,37 @@
+// Everything in the menu that is either on or off.
+#pragma once
+
+struct Switch
+{
+	const char *label; // in the menu
+	const char *savedAs; // null if it goes back to normal when the game restarts
+	bool on;
+};
+
+namespace switches {
+
+inline Switch playerInvincible = {"INVINCIBLE", "PlayerInvincible", true};
+inline Switch neverWanted = {"NEVER WANTED", "NeverWanted", false};
+inline Switch allWeapons = {"ALWAYS HAVE ALL", "AlwaysHaveAllWeapons", true};
+
+inline Switch startInSeat = {"START IN DRIVER'S SEAT", "StartInDriversSeat", true};
+inline Switch vehicleInvincible = {"INVINCIBLE", "VehicleInvincible", true};
+inline Switch seatBelt = {"SEAT BELT", "SeatBelt", true};
+inline Switch jump = {"JUMP (D-PAD UP)", "Jump", true};
+inline Switch boost = {"BOOST WITH A", "Boost", true};
+inline Switch knockAside = {"KNOCK ASIDE", "KnockAside", true};
+
+inline Switch selfRadioFirst = {"SELF RADIO FIRST", "SelfRadioFirst", true};
+inline Switch autoCamera = {"AUTO CAMERA", "AutoCamera", true};
+
+// Not saved, as they change the world rather than how the player plays.
+inline Switch stopClock = {"STOP THE CLOCK", nullptr, false};
+inline Switch keepWeather = {"KEEP THIS WEATHER", nullptr, false};
+
+} // namespace switches
+
+// Puts them back as they were left when the game was last played.
+void load_switches();
+
+// Changes one and saves it.
+void flip(Switch &which);

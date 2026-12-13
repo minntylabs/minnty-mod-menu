@@ -1,0 +1,116 @@
+#include "menu/pages.h"
+
+#include "menu/message.h"
+#include "player/player.h"
+#include "player/weapons.h"
+#include "vehicle/radio.h"
+#include "vehicle/spawner.h"
+#include "vehicle/vehicle_list.h"
+#include "world/clock.h"
+#include "world/rainy_ride.h"
+#include "world/weather.h"
+
+namespace {
+
+Item switch_item(Switch &which)
+{
+	return {which.label, [&which] { flip(which); }, &which};
+}
+
+// `makePage` is only called when the item is chosen.
+template <typename MakePage>
+Item page_item(Menu &menu, const std::string &label, MakePage makePage)
+{
+	return {label, [&menu, makePage] { menu.enter(makePage()); }};
+}
+
+Page player_page()
+{
+	return {"PLAYER", {
+		switch_item(switches::playerInvincible),
+		switch_item(switches::neverWanted),
+		{"LOSE A WANTED STAR", lose_a_star},
+	}};
+}
+
+Page weapon_page()
+{
+	return {"WEAPON", {
+		switch_item(switches::allWeapons),
+		{"GIVE ALL NOW", [] {
+			give_all_weapons();
+			show_message("all weapons given");
+		}},
+	}};
+}
+
+Page vehicles_of_type_page(const VehicleType &type)
+{
+	Page page = {type.name, {}, true};
+	for (const ListedVehicle &vehicle : type.vehicles)
+		page.items.push_back({vehicle.name, [model = vehicle.model] { spawn_vehicle(model); }});
+	return page;
+}
+
+Page spawner_page(Menu &menu)
+{
+	Page page = {"SPAWN A VEHICLE", {}, true};
+	for (const VehicleType &type : vehicle_types())
+		page.items.push_back(page_item(menu, type.name, [&type] { return vehicles_of_type_page(type); }));
+	if (page.items.empty()) page.items.push_back({"NONE FOUND", [] {}});
+	return page;
+}
+
+Page vehicle_page(Menu &menu)
+{
+	return {"VEHICLE", {
+		page_item(menu, "SPAWN A VEHICLE", [&menu] { return spawner_page(menu); }),
+		switch_item(switches::startInSeat),
+		switch_item(switches::vehicleInvincible),
+		switch_item(switches::seatBelt),
+		switch_item(switches::jump),
+		switch_item(switches::boost),
+		switch_item(switches::knockAside),
+	}};
+}
+
+Page time_page()
+{
+	return {"TIME", {
+		{"HOUR FORWARD", go_forward_an_hour},
+		{"HOUR BACK", go_back_an_hour},
+		switch_item(switches::stopClock),
+	}};
+}
+
+Page weather_page()
+{
+	Page page = {"WEATHER", {switch_item(switches::keepWeather)}};
+	for (const Weather &weather : weathers())
+		page.items.push_back({weather.name, [type = weather.type] { set_weather(type); }});
+	return page;
+}
+
+Page misc_page()
+{
+	return {"MISC", {
+		{"NEXT RADIO TRACK", skip_radio_track},
+		switch_item(switches::selfRadioFirst),
+		switch_item(switches::autoCamera),
+	}};
+}
+
+} // namespace
+
+Page main_page(Menu &menu)
+{
+	return {"CHEAT MENU", {
+		{"RAINY RIDE", start_rainy_ride},
+		page_item(menu, "PLAYER", player_page),
+		page_item(menu, "WEAPON", weapon_page),
+		page_item(menu, "VEHICLE", [&menu] { return vehicle_page(menu); }),
+		page_item(menu, "TIME", time_page),
+		page_item(menu, "WEATHER", weather_page),
+		page_item(menu, "MISC", misc_page),
+	}};
+}

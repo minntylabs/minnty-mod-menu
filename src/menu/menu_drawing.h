@@ -1,0 +1,17 @@
+// What the menu looks like.
+#pragma once
+
+#include <string>
+#include <vector>
+
+struct Row
+{
+	std::string text;
+	const bool *state; // shown as ON or OFF, unless null
+};
+
+// `note` goes at the right of the title. `longList` gives a
+// wider panel, for the names of vehicles.
+void draw_page(const std::string &title, const std::string &note, const std::vector<Row> &rows, int active, bool longList);
+
+void draw_message(const std::string &text);

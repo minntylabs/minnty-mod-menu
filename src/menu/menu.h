@@ -1,0 +1,46 @@
+// Moving around the menu. What is in it is decided in pages.cpp, and how it
+// looks in menu_drawing.cpp.
+#pragma once
+
+#include "core/switches.h"
+
+#include <functional>
+#include <string>
+#include <vector>
+
+struct Item
+{
+	std::string label;
+	std::function<void()> choose;
+	const Switch *shown = nullptr; // whose ON or OFF to show beside it
+};
+
+struct Page
+{
+	std::string title;
+	std::vector<Item> items; // at least one
+	bool longList = false;   // wider, with the position in the title, and left and right move a screenful
+	int selected = 0;
+	int top = 0; // the first item on the screen
+};
+
+class Menu
+{
+public:
+	explicit Menu(std::function<Page()> makeMainPage);
+
+	// Goes into a further page. Going back returns to the present one.
+	void enter(Page page);
+
+	// Called once a frame.
+	void update();
+
+private:
+	void handle_keys();
+	void move(int by, bool wrap);
+	void choose();
+	void draw() const;
+
+	std::function<Page()> makeMainPage;
+	std::vector<Page> pages; // the one showing is last; none when closed
+};

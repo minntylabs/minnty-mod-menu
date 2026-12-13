@@ -1,0 +1,12 @@
+LIBRARY ScriptHookV
+EXPORTS
+  "?scriptRegister@@YAXPEAUHINSTANCE__@@P6AXXZ@Z" = fake_register
+  "?scriptUnregister@@YAXPEAUHINSTANCE__@@@Z" = fake_unregister
+  "?keyboardHandlerRegister@@YAXP6AXKGEHHHH@Z@Z" = fake_keyboard
+  "?keyboardHandlerUnregister@@YAXP6AXKGEHHHH@Z@Z" = fake_no_keyboard
+  "?scriptWait@@YAXK@Z" = fake_wait
+  "?worldGetAllVehicles@@YAHPEAHH@Z" = fake_all_vehicles
+  "?nativeInit@@YAX_K@Z" = fake_init
+  "?nativePush64@@YAX_K@Z" = fake_push
+  "?nativeCall@@YAPEA_KXZ" = fake_call
+  run_tests

@@ -1,0 +1,90 @@
+# Cheat menu for GTA V
+
+A small cheat menu for the story mode of GTA V Enhanced, made for playing with a
+controller. It needs [Script Hook V](https://www.dev-c.com/gtav/scripthookv/),
+which isn't included. Don't use it online.
+
+## Installing
+
+1. Install Script Hook V. Remove its `NativeTrainer.asi` from the game folder, as
+   that answers to the same key.
+2. Copy `CheatMenu.asi` and `CheatMenu.ini` to the game folder.
+3. Restart the game.
+
+## Using it
+
+| Key | |
+|---|---|
+| F4 | open the menu |
+| F9 | close it, from anywhere in it |
+| Number pad 8 and 2 | up and down |
+| Number pad 4 and 6 | a screenful up and down in a long list |
+| Number pad 5 | choose |
+| Backspace or number pad 0 | back; does nothing in the main menu |
+
+## What is in it
+
+| Page | Option | |
+|---|---|---|
+| | RAINY RIDE | Goes forward to 6 AM or 6 PM, whichever is sooner, makes it rain, and spawns a motorbike if the player is on foot |
+| PLAYER | INVINCIBLE | |
+| | NEVER WANTED | The police never come after the player. Off at first, and best left off in missions about the police |
+| | LOSE A WANTED STAR | One star fewer |
+| WEAPON | ALWAYS HAVE ALL | Every two seconds, replaces any that are missing |
+| | GIVE ALL NOW | Also fills up the ones the player has |
+| VEHICLE | SPAWN A VEHICLE | By type, then by the name used in the game |
+| | START IN DRIVER'S SEAT | Puts the player straight into a spawned vehicle |
+| | INVINCIBLE | The vehicle the player is in |
+| | SEAT BELT | The player can't be thrown out, or off a motorbike |
+| | JUMP (D-PAD UP) | A long jump, as if off a ramp. Works in the air too, and the left stick steers until landing |
+| | BOOST WITH A | Holding it goes well beyond the normal top speed |
+| | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
+| TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
+| WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
+| MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
+| | SELF RADIO FIRST | Every vehicle starts on Self Radio |
+| | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
+
+Jump, boost and knock aside work in cars and on motorbikes. On the keyboard, jump
+is the up arrow and boost is X.
+
+Switches stay as they were left when the game restarts, in
+`CheatMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
+and KEEP THIS WEATHER always start off.
+
+How the jump, boost and knock aside feel, and RAINY RIDE's motorbike, are set in
+`CheatMenu.ini`, which can be changed while playing.
+
+## Building
+
+`./build.sh` makes `CheatMenu.asi`. It needs MinGW (`x86_64-w64-mingw32-g++`).
+
+`tests/run.sh` also tests it without the game, under Wine, against a stand-in for
+Script Hook V with a small pretend world and no real physics. `tests/preview.py`
+then draws the menu's pages as pictures.
+
+| Path | |
+|---|---|
+| `src/menu/` | Keys, moving around, how it looks, and what is in it (`pages.cpp`) |
+| `src/player/`, `src/vehicle/`, `src/world/` | What the options do |
+| `src/core/` | Script Hook V, the game's functions, switches and settings |
+| `src/data/` | Vehicles and weapons, rebuilt by `tools/update_lists.py` |
+| `tests/` | The tests |
+
+To add an option that is on or off: add it to `switches.h` and to the list in
+`switches.cpp`, put it on a page in `pages.cpp`, and check it where it matters.
+
+Worth knowing:
+
+- A separate controller program can press these
+  keys, without seeing whether the menu is open. So F4 must only
+  open it, F9 must only close it, and going back must do nothing in the main menu.
+- The game has no script function for a vehicle's mass, so `ramming.cpp` throws the
+  other vehicle and gives the player's its speed back.
+- The boost is a push, not a set speed, so that hills still slow it.
+
+## Licence
+
+[MIT](LICENSE). The lists of vehicles, weapons and functions come from
+ScriptHookVDotNet: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This
+project isn't connected with Rockstar Games or Script Hook V.

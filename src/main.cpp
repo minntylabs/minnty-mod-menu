@@ -1,0 +1,54 @@
+// Starts the menu in the game, and runs it once a frame.
+#include "core/files.h"
+#include "core/script_hook.h"
+#include "core/switches.h"
+#include "menu/keyboard.h"
+#include "menu/menu.h"
+#include "menu/message.h"
+#include "menu/pages.h"
+#include "player/player.h"
+#include "player/weapons.h"
+#include "vehicle/auto_camera.h"
+#include "vehicle/driving.h"
+#include "vehicle/protection.h"
+#include "vehicle/radio.h"
+#include "vehicle/spawner.h"
+#include "world/clock.h"
+#include "world/weather.h"
+
+static void run()
+{
+	load_switches();
+	Menu menu([&menu] { return main_page(menu); });
+	for (;;)
+	{
+		menu.update();
+		update_spawner();
+		update_player();
+		update_weapons();
+		update_protection();
+		update_driving();
+		update_radio();
+		update_auto_camera();
+		update_clock();
+		update_weather();
+		update_message();
+		shv::wait(0); // until the next frame
+	}
+}
+
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
+{
+	if (reason == DLL_PROCESS_ATTACH)
+	{
+		if (!shv::load()) return FALSE;
+		remember_module(module);
+		shv::registerScript(module, run);
+		shv::registerKeyboardHandler(on_key);
+	} else if (reason == DLL_PROCESS_DETACH && shv::unregisterScript)
+	{
+		shv::unregisterScript(module);
+		shv::unregisterKeyboardHandler(on_key);
+	}
+	return TRUE;
+}

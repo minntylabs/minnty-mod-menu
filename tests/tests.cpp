@@ -1,0 +1,306 @@
+#include "fake_game.h"
+
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+
+using namespace fake;
+
+namespace {
+
+int failures = 0;
+
+#define CHECK(condition) check(condition, #condition, __LINE__)
+void check(bool passed, const char *what, int line)
+{
+	if (passed) return;
+	failures++;
+	printf("FAILED line %d: %s\n", line, what);
+}
+
+// Goes down the page that is showing until `times` rows further on.
+void down(int times)
+{
+	for (int i = 0; i < times; i++) press(VK_NUMPAD2);
+}
+
+void choose(int row) // from a page just opened
+{
+	down(row);
+	press(VK_NUMPAD5);
+	frames(1);
+}
+
+void open_at(int mainRow)
+{
+	press(VK_F9);
+	press(VK_F4);
+	choose(mainRow);
+}
+
+// Saves what is on the screen, for tests/preview.py.
+void save_drawing(const char *name)
+{
+	std::ofstream out(std::string(name) + ".txt");
+	for (const std::string &line : drawing) out << line << "\n";
+}
+
+float speed(const Vec &v)
+{
+	return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+void test_opening_and_closing()
+{
+	frames(1);
+	CHECK(screen.empty());
+	press(VK_F9);
+	CHECK(screen.empty());
+	press(VK_NUMPAD2); // ignored while closed
+	press(VK_F4);
+	CHECK(shows("CHEAT MENU"));
+	save_drawing("main");
+	press(VK_F4); // only opens
+	CHECK(shows("CHEAT MENU"));
+	press(VK_BACK); // does nothing here
+	CHECK(shows("CHEAT MENU"));
+	choose(1);
+	CHECK(shows("PLAYER") && shows("NEVER WANTED"));
+	save_drawing("player");
+	press(VK_BACK);
+	CHECK(shows("CHEAT MENU") && shows("RAINY RIDE"));
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("NEVER WANTED")); // the selection was remembered
+	press(VK_F9);
+	CHECK(!shows("PLAYER"));
+}
+
+void test_player_and_police()
+{
+	frames(1);
+	CHECK(calls[0x239528EACDC3E7DE].size() == 1 && (calls[0x239528EACDC3E7DE][0][1] & 1));
+	world.stars = 3;
+	frames(5);
+	CHECK(world.stars == 3); // never wanted starts off
+	open_at(1);
+	choose(2);
+	CHECK(world.stars == 2 && shows("wanted level: 2"));
+	press(VK_NUMPAD8);
+	press(VK_NUMPAD5); // never wanted
+	frames(2);
+	CHECK(world.stars == 0);
+	world.stars = 5;
+	frames(2);
+	CHECK(world.stars == 0);
+	press(VK_NUMPAD5);
+	world.stars = 1;
+	frames(2);
+	CHECK(world.stars == 1);
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(world.stars == 0);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(world.stars == 0 && shows("the police aren't after you"));
+	press(VK_NUMPAD8);
+	press(VK_NUMPAD8);
+	press(VK_NUMPAD5); // invincible off
+	frames(1);
+	CHECK(calls[0x239528EACDC3E7DE].empty()); // undone once, then left alone
+	press(VK_NUMPAD5);
+}
+
+void test_weapons()
+{
+	CHECK(world.weapons.size() > 90);
+	world.weapons.clear();
+	Sleep(2100);
+	frames(1);
+	CHECK(world.weapons.size() > 90);
+	CHECK(!world.weapons.count(0xA2719263)); // bare hands
+}
+
+void test_spawning()
+{
+	open_at(3);
+	CHECK(shows("START IN DRIVER'S SEAT"));
+	save_drawing("vehicle");
+	choose(0);
+	CHECK(shows("COMPACTS") && !shows("TRAINS"));
+	save_drawing("types");
+	press(VK_NUMPAD5);
+	frames(1);
+	press(VK_NUMPAD6);
+	save_drawing("list");
+	world.modelsLoad = false;
+	press(VK_NUMPAD5);
+	frames(3);
+	CHECK(world.cars.empty() && !calls[0x963D27A58DF860AC].empty());
+	world.modelsLoad = true;
+	frames(1);
+	CHECK(world.cars.size() == 1 && world.inVehicle == 100);
+	press(VK_NUMPAD5); // another, while in the first
+	frames(1);
+	CHECK(world.cars.size() == 2 && world.inVehicle == 101);
+	CHECK(world.cars[101].position.y >= 5);
+	press(VK_BACK);
+	press(VK_BACK);
+	CHECK(shows("VEHICLE"));
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD5); // start in driver's seat off
+	press(VK_NUMPAD8);
+	press(VK_NUMPAD5);
+	frames(1);
+	press(VK_NUMPAD5);
+	frames(1);
+	press(VK_NUMPAD5);
+	frames(2);
+	CHECK(world.cars.size() == 3 && world.inVehicle == 101);
+	press(VK_F9);
+}
+
+void test_vehicle_protection()
+{
+	world.inVehicle = 101;
+	frames(1);
+	auto &protection = calls[0x3882114BDE571AD4];
+	CHECK(protection.size() == 1 && protection[0][0] == 101 && (protection[0][1] & 1));
+	world.inVehicle = 0;
+	frames(2);
+	CHECK(calls[0x3882114BDE571AD4].size() == 1 && !(calls[0x3882114BDE571AD4][0][1] & 1));
+}
+
+void drive_at(float speed)
+{
+	world.cars.clear();
+	world.cars[7] = {1, {}, {0, speed, 0}};
+	world.inVehicle = 7;
+	frames(2);
+}
+
+void test_jump_and_steering()
+{
+	drive_at(40);
+	world.jumpButton = true;
+	frames(1);
+	world.jumpButton = false;
+	world.airborne = true;
+	Vec v = world.cars[7].velocity;
+	CHECK(std::fabs(v.y - 60) < 0.1f);
+	CHECK(std::fabs(std::atan2(v.z, v.y) * 57.2958f - 30) < 0.5f);
+	world.steering = 1;
+	frames(60);
+	Vec turned = world.cars[7].velocity;
+	CHECK(turned.x > 10); // to the right
+	CHECK(std::fabs(speed(turned) - speed(v)) < 0.5f);
+	world.steering = 0;
+	world.airborne = false;
+	Sleep(550);
+	frames(2);
+}
+
+void test_boost()
+{
+	drive_at(50); // its top speed
+	world.boostButton = true;
+	frames(330); // five and a half seconds
+	world.boostButton = false;
+	CHECK(world.cars[7].velocity.y > 90);
+}
+
+void test_knocking_aside()
+{
+	drive_at(30);
+	world.cars[8] = {1, {0.5f, 4, 0}, {}};
+	frames(2);
+	world.cars[8].touching = true;
+	frames(1);
+	CHECK(speed(world.cars[8].velocity) > 25);
+	CHECK(std::fabs(world.cars[7].velocity.y - 27) < 0.1f);
+	CHECK(world.cars[8].engine < 1000);
+}
+
+void test_rainy_ride()
+{
+	world.cars.clear();
+	world.inVehicle = 0;
+	press(VK_F4);
+	press(VK_NUMPAD5);
+	frames(2);
+	CHECK(world.clock == 18 * 3600 && world.weather == "RAIN" && world.keptWeather.empty());
+	CHECK(world.cars.size() == 1 && world.cars.begin()->second.model == 0xF9300CC5); // Bati 801
+	CHECK(shows("6 PM, rain, motorbike"));
+	save_drawing("rainy");
+	press(VK_F9);
+}
+
+void test_time_and_weather()
+{
+	open_at(4);
+	press(VK_NUMPAD5);
+	CHECK(world.clock == 19 * 3600);
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD5);
+	press(VK_NUMPAD5);
+	CHECK(world.clock == 17 * 3600);
+	open_at(5);
+	save_drawing("weather");
+	press(VK_NUMPAD5); // keep this weather
+	frames(1);
+	CHECK(world.keptWeather == "RAIN");
+	choose(1);
+	CHECK(world.weather == "EXTRASUNNY" && world.keptWeather == "EXTRASUNNY");
+	press(VK_NUMPAD8);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(world.keptWeather.empty());
+	press(VK_F9);
+}
+
+void test_saved_switches(bool secondRun)
+{
+	char path[MAX_PATH];
+	GetFullPathNameA("CheatMenuSwitches.ini", MAX_PATH, path, nullptr);
+	if (!secondRun)
+		WritePrivateProfileStringA("Switches", "NeverWanted", "1", path);
+	else
+	{
+		frames(1);
+		world.stars = 2;
+		frames(1);
+		CHECK(world.stars == 0); // never wanted is still on
+	}
+	if (!secondRun) CHECK(GetPrivateProfileIntA("Switches", "StartInDriversSeat", 1, path) == 0);
+}
+
+} // namespace
+
+// The second run, with "again", is a restart of the game.
+extern "C" int run_tests()
+{
+	const bool secondRun = strstr(GetCommandLineA(), "again") != nullptr;
+	if (!load_menu())
+	{
+		printf("the menu didn't load\n");
+		return 2;
+	}
+	if (!secondRun)
+	{
+		test_opening_and_closing();
+		test_player_and_police();
+		test_weapons();
+		test_spawning();
+		test_vehicle_protection();
+		test_jump_and_steering();
+		test_boost();
+		test_knocking_aside();
+		test_rainy_ride();
+		test_time_and_weather();
+	}
+	test_saved_switches(secondRun);
+	printf("%s run: %d failed\n", secondRun ? "second" : "first", failures);
+	fflush(stdout);
+	return failures != 0;
+}
