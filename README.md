@@ -8,7 +8,9 @@ which isn't included. Don't use it online.
 
 1. Install Script Hook V. Remove its `NativeTrainer.asi` from the game folder, as
    that answers to the same key.
-2. Copy `MinntyModMenu.asi` and `MinntyModMenu.ini` to the game folder.
+2. Download the zip file from the
+   [latest release](https://github.com/minntylabs/minnty-mod-menu/releases/latest), and
+   copy `MinntyModMenu.asi` and `MinntyModMenu.ini` from it to the game folder.
 3. Restart the game.
 
 ## Using it
