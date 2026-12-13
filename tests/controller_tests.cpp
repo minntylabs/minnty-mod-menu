@@ -117,8 +117,9 @@ void test_controller()
 	frames(1);
 	CHECK(shows("only Self Radio can skip tracks"));
 
+	// Vibration is left alone
 	from<void (*)()>(nullptr, "vibrate_controller")();
-	CHECK(!from<bool (*)()>("XINPUT1_4.dll", "has_vibrated")());
+	CHECK(from<bool (*)()>("XINPUT1_4.dll", "has_vibrated")());
 }
 
 // Plays silence, in a sound group of the kind given, to see what happens to its volume.

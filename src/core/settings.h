@@ -3,9 +3,6 @@
 
 #include <string>
 
-// Whether the game may make the controller vibrate. Read when the game starts.
-bool controller_vibration();
-
 // Read afresh each time, so it can be changed while playing.
 std::string rainy_ride_motorbike();
 float launch_angle(); // degrees above the ground

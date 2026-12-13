@@ -24,7 +24,7 @@ With an Xbox controller, or one that Windows treats as one:
 | Hold Start, press D-pad up or down | the game's volume, as in Windows' volume mixer |
 
 While the menu is open the sticks and triggers still play the game, and the other
-buttons do nothing. Vibration is off unless `MinntyModMenu.ini` says otherwise.
+buttons do nothing.
 
 On the keyboard:
 

@@ -21,11 +21,6 @@ static float read_number(const char *section, const char *name, float normal, fl
 	return end == text || !std::isfinite(value) ? normal : std::clamp(value, 0.0f, highest);
 }
 
-bool controller_vibration()
-{
-	return read_number("Controller", "Vibration", 0.0f, 1.0f) != 0;
-}
-
 std::string rainy_ride_motorbike()
 {
 	char model[64];

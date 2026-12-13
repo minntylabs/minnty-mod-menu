@@ -3,7 +3,6 @@
 #include "controller/game_volume.h"
 #include "controller/pad_filter.h"
 #include "core/game_imports.h"
-#include "core/settings.h"
 #include "menu/keyboard.h"
 #include "menu/message.h"
 #include "vehicle/radio.h"
@@ -16,7 +15,7 @@
 namespace {
 
 constexpr char kXInput[] = "XINPUT1_4.dll";
-constexpr WORD kGetState = 2, kSetState = 3;
+constexpr WORD kGetState = 2;
 
 using GetState = DWORD(WINAPI *)(DWORD, XINPUT_STATE *);
 
@@ -78,11 +77,6 @@ DWORD WINAPI get_filtered_state(DWORD index, XINPUT_STATE *state)
 	return result;
 }
 
-DWORD WINAPI ignore_vibration(DWORD, XINPUT_VIBRATION *)
-{
-	return ERROR_SUCCESS;
-}
-
 } // namespace
 
 void start_controller()
@@ -98,7 +92,6 @@ void start_controller()
 		return;
 	}
 	realGetState = reinterpret_cast<GetState>(before); // another mod may have been there first
-	if (!controller_vibration()) replace_game_import(kXInput, kSetState, reinterpret_cast<void *>(ignore_vibration));
 }
 
 void update_controller(bool menuOpen)
