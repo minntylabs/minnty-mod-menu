@@ -1,0 +1,5 @@
+; How the game refers to XInput's functions: by number.
+LIBRARY XINPUT1_4.dll
+EXPORTS
+  XInputGetState @2 NONAME
+  XInputSetState @3 NONAME

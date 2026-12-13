@@ -1,3 +1,5 @@
+#include "check.h"
+#include "controller_tests.h"
 #include "fake_game.h"
 
 #include <cmath>
@@ -9,14 +11,6 @@ using namespace fake;
 namespace {
 
 int failures = 0;
-
-#define CHECK(condition) check(condition, #condition, __LINE__)
-void check(bool passed, const char *what, int line)
-{
-	if (passed) return;
-	failures++;
-	printf("FAILED line %d: %s\n", line, what);
-}
 
 // Goes down the page that is showing until `times` rows further on.
 void down(int times)
@@ -299,6 +293,13 @@ void test_saved_switches(bool secondRun)
 
 } // namespace
 
+void check(bool passed, const char *what, const char *file, int line)
+{
+	if (passed) return;
+	failures++;
+	printf("FAILED %s line %d: %s\n", file, line, what);
+}
+
 // The second run, with "again", is a restart of the game.
 extern "C" int run_tests()
 {
@@ -324,6 +325,8 @@ extern "C" int run_tests()
 		test_rainy_ride();
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);
+		test_controller();
+		test_controller_volume();
 	}
 	test_saved_switches(secondRun);
 	printf("%s run: %d failed\n", secondRun ? "second" : "first", failures);

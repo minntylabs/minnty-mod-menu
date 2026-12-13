@@ -1,5 +1,6 @@
 // Runs the tests, which live in the stand-in ScriptHookV.dll.
 #include <windows.h>
+#include <xinput.h>
 
 // A copy of the game's code that brings back adverts, for the menu to find. It is
 // never run. Its last part sets a flag 4096 bytes on, also in here.
@@ -13,6 +14,18 @@ extern "C" __declspec(dllexport) unsigned char *advert_code()
 	DWORD before; // the flag can be written to in the game
 	VirtualProtect(advertCode, sizeof advertCode, PAGE_EXECUTE_READWRITE, &before);
 	return advertCode;
+}
+
+// The game's own use of the controller, which the menu steps into.
+extern "C" __declspec(dllexport) DWORD read_controller(XINPUT_STATE *state)
+{
+	return XInputGetState(0, state);
+}
+
+extern "C" __declspec(dllexport) void vibrate_controller()
+{
+	XINPUT_VIBRATION strong = {65535, 65535};
+	XInputSetState(0, &strong);
 }
 
 int main()

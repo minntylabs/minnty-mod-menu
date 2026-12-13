@@ -52,9 +52,14 @@ void on_key(DWORD code, WORD, BYTE, BOOL, BOOL withAlt, BOOL wasDown, BOOL isUp)
 {
 	Key key = key_for(code);
 	if (key == Key::Count || (key == Key::Open && withAlt)) return; // Alt+F4 closes the game
+	if (isUp || !wasDown) set_key(key, !isUp);
+}
+
+void set_key(Key key, bool down)
+{
 	KeyState &state = state_of(key);
-	state.down = !isUp;
-	if (!isUp && !wasDown) state.presses++;
+	state.down = down;
+	if (down) state.presses++;
 }
 
 bool pressed(Key key)

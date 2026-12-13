@@ -13,6 +13,21 @@ which isn't included. Don't use it online.
 
 ## Using it
 
+With an Xbox controller, or one that Windows treats as one:
+
+| Buttons | |
+|---|---|
+| Hold Start, press Back | open the menu, or close it from anywhere in it |
+| D-pad, A | move and choose |
+| B | back; closes the main menu |
+| Hold Start, press D-pad right | next Self Radio track |
+| Hold Start, press D-pad up or down | the game's volume, as in Windows' volume mixer |
+
+While the menu is open the sticks and triggers still play the game, and the other
+buttons do nothing. Vibration is off unless `MinntyModMenu.ini` says otherwise.
+
+On the keyboard:
+
 | Key | |
 |---|---|
 | F4 | open the menu |
@@ -66,6 +81,7 @@ then draws the menu's pages as pictures.
 
 | Path | |
 |---|---|
+| `src/controller/` | Which of the controller's buttons the game sees, and the game's volume |
 | `src/menu/` | Keys, moving around, how it looks, and what is in it (`pages.cpp`) |
 | `src/player/`, `src/vehicle/`, `src/world/` | What the options do |
 | `src/core/` | Script Hook V, the game's functions, switches and settings |
@@ -77,9 +93,12 @@ To add an option that is on or off: add it to `switches.h` and to the list in
 
 Worth knowing:
 
+- The menu steps in between the game and XInput, Windows' way of reading a controller,
+  so a press meant for the menu never reaches the game. The game sees Start only once
+  it is let go, as it may be part of a combination.
 - A separate controller program can press these
   keys, without seeing whether the menu is open. So F4 must only
-  open it, F9 must only close it, and going back must do nothing in the main menu.
+  open it, F9 must only close it, and Backspace must do nothing in the main menu.
 - The game has no script function for a vehicle's mass, so `ramming.cpp` throws the
   other vehicle and gives the player's its speed back.
 - The game brings adverts back to Self Radio when songs fail to start, and no script

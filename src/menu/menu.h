@@ -35,8 +35,11 @@ public:
 	// Called once a frame.
 	void update();
 
+	bool is_open() const { return !pages.empty(); }
+
 private:
 	void handle_keys();
+	void go_back();
 	void move(int by, bool wrap);
 	void choose();
 	void draw() const;

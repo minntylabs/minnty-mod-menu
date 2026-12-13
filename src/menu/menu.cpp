@@ -36,7 +36,7 @@ void Menu::update()
 	}
 	pressed(Key::Open); // does nothing while open, nor later
 	handle_keys();
-	draw();
+	if (is_open()) draw();
 }
 
 void Menu::handle_keys()
@@ -49,12 +49,15 @@ void Menu::handle_keys()
 		if (pressed_or_repeating(Key::Left)) move(-screenful, false);
 		if (pressed_or_repeating(Key::Right)) move(screenful, false);
 	}
-	if (pressed(Key::Back) && pages.size() > 1)
-	{
-		play_sound("BACK");
-		pages.pop_back();
-	}
-	if (pressed(Key::Select)) choose();
+	if (pressed(Key::Back) && pages.size() > 1) go_back();
+	if (pressed(Key::BackOrClose)) go_back();
+	if (!pages.empty() && pressed(Key::Select)) choose();
+}
+
+void Menu::go_back()
+{
+	play_sound("BACK");
+	pages.pop_back();
 }
 
 void Menu::move(int by, bool wrap)

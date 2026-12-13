@@ -1,0 +1,6 @@
+LIBRARY XINPUT1_4
+EXPORTS
+  fake_get_state @2 NONAME
+  fake_set_state @3 NONAME
+  hold_buttons
+  has_vibrated

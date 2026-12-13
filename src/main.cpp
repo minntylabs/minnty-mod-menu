@@ -1,4 +1,5 @@
 // Starts the menu in the game, and runs it once a frame.
+#include "controller/controller.h"
 #include "core/files.h"
 #include "core/script_hook.h"
 #include "core/switches.h"
@@ -20,10 +21,12 @@
 static void run()
 {
 	load_switches();
+	start_controller();
 	Menu menu([&menu] { return main_page(menu); });
 	for (;;)
 	{
 		menu.update();
+		update_controller(menu.is_open());
 		update_spawner();
 		update_player();
 		update_weapons();
