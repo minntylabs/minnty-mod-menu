@@ -18,6 +18,18 @@ void show_time()
 	show_message(text);
 }
 
+constexpr int kDay = 24 * 3600; // seconds
+
+// Goes to the next time that is `time` or any number of `every` later, and returns
+// it. If that is now, goes to the one after. All are in seconds since midnight.
+int go_forward_to(int time, int every)
+{
+	const int now = native::GET_CLOCK_HOURS() * 3600 + native::GET_CLOCK_MINUTES() * 60 + native::GET_CLOCK_SECONDS();
+	const int wait = every - (now - time + kDay) % every;
+	native::ADD_TO_CLOCK_TIME(wait / 3600, wait / 60 % 60, wait % 60);
+	return (now + wait) % kDay;
+}
+
 } // namespace
 
 void go_forward_an_hour()
@@ -35,11 +47,12 @@ void go_back_an_hour()
 
 int go_to_next_six()
 {
-	constexpr int kHalfDay = 12 * 3600, kSix = 6 * 3600;
-	int now = native::GET_CLOCK_HOURS() * 3600 + native::GET_CLOCK_MINUTES() * 60 + native::GET_CLOCK_SECONDS();
-	int wait = kHalfDay - (now + kSix) % kHalfDay; // already six o'clock: the next one
-	native::ADD_TO_CLOCK_TIME(wait / 3600, wait / 60 % 60, wait % 60);
-	return (now + wait) / 3600 % 24;
+	return go_forward_to(6 * 3600, kDay / 2) / 3600;
+}
+
+void go_to_next(int hour)
+{
+	go_forward_to(hour * 3600, kDay);
 }
 
 void update_clock()

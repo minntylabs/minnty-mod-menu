@@ -1,10 +1,7 @@
 // Settings from MinntyModMenu.ini, beside the .asi.
 #pragma once
 
-#include <string>
-
 // Read afresh each time, so it can be changed while playing.
-std::string rainy_ride_motorbike();
 float launch_angle(); // degrees above the ground
 float launch_boost(); // the fraction added to the speed
 float air_steering(); // degrees a second at full left or right

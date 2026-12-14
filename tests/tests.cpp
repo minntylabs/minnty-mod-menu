@@ -64,7 +64,7 @@ void test_opening_and_closing()
 	CHECK(shows("PLAYER") && shows("NEVER WANTED"));
 	save_drawing("player");
 	press(VK_BACK);
-	CHECK(shows("MINNTY MOD MENU") && shows("RAINY RIDE"));
+	CHECK(shows("MINNTY MOD MENU") && shows("PRESET RIDES"));
 	press(VK_NUMPAD5);
 	frames(1);
 	CHECK(shows("NEVER WANTED")); // the selection was remembered
@@ -675,17 +675,56 @@ void test_laser_sound()
 	CHECK(synth.silent() && loudest(false, 0.1f) == 0);
 }
 
-void test_rainy_ride()
+void test_preset_rides()
 {
 	world.cars.clear();
 	world.inVehicle = 0;
-	press(VK_F4);
+	open_at(0);
+	CHECK(shows("PRESET RIDES") && shows("1: Shared Name (Bati), 6 AM/PM, RAIN"));
+	save_drawing("rides");
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("PRESET RIDE 1") && shows("START") && shows("6 AM/PM"));
 	press(VK_NUMPAD5);
 	frames(2);
 	CHECK(world.clock == 18 * 3600 && world.weather == "RAIN" && world.keptWeather.empty());
 	CHECK(world.cars.size() == 1 && world.cars.begin()->second.model == 0xF9300CC5); // Bati 801
-	CHECK(shows("6 PM, rain, motorbike"));
-	save_drawing("rainy");
+	CHECK(shows("6 PM, RAIN, Shared Name (Bati)"));
+	save_drawing("ride");
+	world.cars.clear();
+	world.inVehicle = 0;
+
+	choose(1); // the vehicle
+	CHECK(shows("NO VEHICLE"));
+	choose(1); // a type
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("PRESET RIDE 1") && world.cars.empty()); // back again, without spawning it
+	choose(0);
+	CHECK(shows("NO VEHICLE"));
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("PRESET RIDE 1") && shows("NO VEHICLE"));
+	choose(1); // the time, with the present one selected
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("1 AM"));
+	choose(1); // the weather
+	for (int i = 0; i < 20; i++) press(VK_NUMPAD4); // to the top
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("NO CHANGE"));
+	save_drawing("ride_changed");
+	press(VK_BACK);
+	CHECK(shows("1: NO VEHICLE, 1 AM"));
+	press(VK_NUMPAD5);
+	frames(1);
+	press(VK_NUMPAD5);
+	frames(2);
+	CHECK(world.clock == 3600 && world.weather == "RAIN" && world.cars.empty() && shows("1 AM"));
+	world.clock = 18 * 3600; // for the next test
 	press(VK_F9);
 }
 
@@ -828,6 +867,8 @@ void test_saved_switches(bool secondRun)
 	{
 		open_at(2);
 		CHECK(shows("< SKY BLUE >"));
+		open_at(0);
+		CHECK(shows("1: NO VEHICLE, 1 AM") && shows("2: Shared Name (Ze..., 12 PM, VERY SUNNY"));
 	}
 }
 
@@ -874,7 +915,7 @@ extern "C" int run_tests()
 		test_equipping();
 		test_laser_volume();
 		test_laser_sound();
-		test_rainy_ride();
+		test_preset_rides();
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);
 		test_always_on_radio();

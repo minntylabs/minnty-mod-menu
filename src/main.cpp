@@ -24,6 +24,7 @@
 #include "vehicle/radio.h"
 #include "vehicle/spawner.h"
 #include "world/clock.h"
+#include "world/preset_rides.h"
 #include "world/throwing.h"
 #include "world/weather.h"
 
@@ -32,6 +33,7 @@ static void run()
 	load_switches();
 	load_levels();
 	load_choices();
+	load_preset_rides();
 	start_controller();
 	Menu menu([&menu] { return main_page(menu); });
 	for (;;)

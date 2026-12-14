@@ -21,13 +21,6 @@ static float read_number(const char *section, const char *name, float normal, fl
 	return end == text || !std::isfinite(value) ? normal : std::clamp(value, 0.0f, highest);
 }
 
-std::string rainy_ride_motorbike()
-{
-	char model[64];
-	GetPrivateProfileStringA("RainyRide", "Motorbike", "BATI", model, sizeof model, ini_file().c_str());
-	return model;
-}
-
 float launch_angle()
 {
 	return read_number("Launch", "Angle", 30.0f, 75.0f);

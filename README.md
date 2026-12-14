@@ -43,7 +43,8 @@ On the keyboard:
 
 | Page | Option | |
 |---|---|---|
-| | RAINY RIDE | Goes forward to 6 AM or 6 PM, whichever is sooner, makes it rain, and spawns a motorbike if the player is on foot |
+| PRESET RIDES | START | Five rides, each with its own vehicle, time and weather, such as a Bati 801 in the rain at 6 AM or 6 PM, whichever is sooner. Goes forward to the time, changes the weather, and spawns the vehicle if the player is on foot |
+| | VEHICLE, TIME, WEATHER | Change the ride. Each can also be left out |
 | PLAYER | INVINCIBLE | |
 | | NEVER WANTED | The police never come after the player. Off at first, and best left off in missions about the police |
 | | LOSE A WANTED STAR | One star fewer |
@@ -78,11 +79,11 @@ On the keyboard:
 Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump
 is the up arrow, boost is X and the laser is H. The super jump is the space bar, steered with W, A, S and D, and the super run is left Shift.
 
-Switches stay as they were left when the game restarts, in
+Switches and preset rides stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, how hard the Up-n-Atomizer throws, how high and fast the super jump goes, how fast the super run is, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, how hard the Up-n-Atomizer throws, how high and fast the super jump goes, and how fast the super run is, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building

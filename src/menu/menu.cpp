@@ -21,7 +21,13 @@ Menu::Menu(std::function<Page()> makeMainPage) : makeMainPage(std::move(makeMain
 
 void Menu::enter(Page page)
 {
+	page.top = std::max(page.selected - kRowsShown + 1, 0);
 	pages.push_back(std::move(page));
+}
+
+void Menu::leave(int count)
+{
+	for (; count > 0 && pages.size() > 1; count--) pages.pop_back();
 }
 
 void Menu::update()
@@ -104,10 +110,11 @@ void Menu::draw() const
 	for (int i = page.top; i < std::min(page.top + kRowsShown, count); i++)
 	{
 		const Item &item = page.items[i];
+		const std::string label = item.changingLabel ? item.changingLabel() : item.label;
 		if (item.shown)
-			rows.push_back({item.label, item.shown->on ? "ON" : "OFF", !item.shown->on});
+			rows.push_back({label, item.shown->on ? "ON" : "OFF", !item.shown->on});
 		else
-			rows.push_back({item.label, item.value ? item.value() : ""});
+			rows.push_back({label, item.value ? item.value() : ""});
 	}
 	const std::string position = page.longList ? std::to_string(page.selected + 1) + " / " + std::to_string(count) : "";
 	draw_page(page.title, position, rows, page.selected - page.top, page.longList);

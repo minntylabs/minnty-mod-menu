@@ -81,3 +81,11 @@ const std::vector<VehicleType> &vehicle_types()
 	static const std::vector<VehicleType> types = build();
 	return types;
 }
+
+std::string vehicle_name(Hash model)
+{
+	for (const VehicleType &type : vehicle_types())
+		for (const ListedVehicle &vehicle : type.vehicles)
+			if (vehicle.model == model) return vehicle.name;
+	return "";
+}

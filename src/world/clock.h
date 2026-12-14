@@ -8,5 +8,8 @@ void go_back_an_hour();
 // the hour it has become.
 int go_to_next_six();
 
+// Goes forward to the next time it is this hour, from 0 to 23.
+void go_to_next(int hour);
+
 // Called once a frame.
 void update_clock();

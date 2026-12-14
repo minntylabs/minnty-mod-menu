@@ -5,14 +5,15 @@
 #include "guns/special_guns.h"
 #include "laser/laser_sound.h"
 #include "menu/message.h"
+#include "menu/page_item.h"
+#include "menu/preset_ride_pages.h"
+#include "menu/vehicle_pages.h"
 #include "player/player.h"
 #include "player/radio_station.h"
 #include "player/weapons.h"
 #include "vehicle/radio.h"
 #include "vehicle/spawner.h"
-#include "vehicle/vehicle_list.h"
 #include "world/clock.h"
-#include "world/rainy_ride.h"
 #include "world/weather.h"
 
 namespace {
@@ -44,13 +45,6 @@ Item choice_item(Choice &which)
 	        [&which](int direction) { change(which, direction); }};
 }
 
-// `makePage` is only called when the item is chosen.
-template <typename MakePage>
-Item page_item(Menu &menu, const std::string &label, MakePage makePage)
-{
-	return {label, [&menu, makePage] { menu.enter(makePage()); }};
-}
-
 Page player_page()
 {
 	return {"PLAYER", {
@@ -79,27 +73,10 @@ Page weapon_page()
 	}};
 }
 
-Page vehicles_of_type_page(const VehicleType &type)
-{
-	Page page = {type.name, {}, true};
-	for (const ListedVehicle &vehicle : type.vehicles)
-		page.items.push_back({vehicle.name, [model = vehicle.model] { spawn_vehicle(model); }});
-	return page;
-}
-
-Page spawner_page(Menu &menu)
-{
-	Page page = {"SPAWN A VEHICLE", {}, true};
-	for (const VehicleType &type : vehicle_types())
-		page.items.push_back(page_item(menu, type.name, [&type] { return vehicles_of_type_page(type); }));
-	if (page.items.empty()) page.items.push_back({"NONE FOUND", [] {}});
-	return page;
-}
-
 Page vehicle_page(Menu &menu)
 {
 	return {"VEHICLE", {
-		page_item(menu, "SPAWN A VEHICLE", [&menu] { return spawner_page(menu); }),
+		page_item(menu, "SPAWN A VEHICLE", [&menu] { return vehicle_types_page(menu, "SPAWN A VEHICLE", spawn_vehicle); }),
 		switch_item(switches::startInSeat),
 		switch_item(switches::vehicleInvincible),
 		switch_item(switches::seatBelt),
@@ -148,7 +125,7 @@ Page misc_page()
 Page main_page(Menu &menu)
 {
 	return {"MINNTY MOD MENU", {
-		{"RAINY RIDE", start_rainy_ride},
+		page_item(menu, "PRESET RIDES", [&menu] { return preset_rides_page(menu); }),
 		page_item(menu, "PLAYER", player_page),
 		page_item(menu, "WEAPON", weapon_page),
 		page_item(menu, "VEHICLE", [&menu] { return vehicle_page(menu); }),

@@ -15,6 +15,7 @@ struct Item
 	const Switch *shown = nullptr; // whose ON or OFF to show beside it
 	std::function<std::string()> value = nullptr; // or else this, if any
 	std::function<void(int)> adjust = nullptr; // for left and right: -1 or 1
+	std::function<std::string()> changingLabel = nullptr; // instead of `label`, if any
 };
 
 struct Page
@@ -33,6 +34,10 @@ public:
 
 	// Goes into a further page. Going back returns to the present one.
 	void enter(Page page);
+
+	// Goes back this many pages, for an item that is done once it is chosen. Never
+	// closes the menu.
+	void leave(int count);
 
 	// Called once a frame.
 	void update();

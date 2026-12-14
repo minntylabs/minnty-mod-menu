@@ -20,3 +20,6 @@ struct VehicleType
 
 // Leaves out empty types, and vehicles missing from the installed game.
 const std::vector<VehicleType> &vehicle_types();
+
+// As in those lists. Empty if it isn't in them.
+std::string vehicle_name(Hash model);
