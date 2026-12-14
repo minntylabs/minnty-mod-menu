@@ -47,10 +47,11 @@ On the keyboard:
 | PLAYER | INVINCIBLE | |
 | | NEVER WANTED | The police never come after the player. Off at first, and best left off in missions about the police |
 | | LOSE A WANTED STAR | One star fewer |
+| | SUPER JUMP (X) | On foot, the jump button jumps very high. Works in the air too, and until landing the left stick steers and speeds up. Falling from such a jump does no harm. Off at first |
 | WEAPON | ALWAYS HAVE ALL | Every two seconds, replaces any that are missing |
 | | GIVE ALL NOW | Also fills up the ones the player has |
 | | HELLBRINGER: LASER | The Unholy Hellbringer, a ray gun, fires the laser wherever the crosshair points, for as long as the trigger is held. Only on foot |
-| | UP-N-ATOMIZER: LEVITATE | The Up-n-Atomizer, a ray pistol, throws the vehicle or person it hits high into the air |
+| | UP-N-ATOMIZER: LEVITATE | The Up-n-Atomizer, a ray pistol, throws the vehicle or person it hits through the air, away from the player but turned at random to either side and upwards. On foot it fires as fast as the trigger is pulled, or five times a second if held |
 | | EQUIP LASER GUN, EQUIP LEVITATING GUN | Puts the Hellbringer or the Up-n-Atomizer in the player's hands. Only on foot |
 | | LASER COLOUR, LASER VOLUME | The same as in VEHICLE, and for both lasers |
 | VEHICLE | SPAWN A VEHICLE | By type, then by the name used in the game |
@@ -72,13 +73,13 @@ On the keyboard:
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
 Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump
-is the up arrow, boost is X and the laser is H.
+is the up arrow, boost is X and the laser is H. The super jump is the space bar, steered with W, A, S and D.
 
 Switches stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, how hard the Up-n-Atomizer throws, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, how hard the Up-n-Atomizer throws, how high and fast the super jump goes, and RAINY RIDE's motorbike, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building
@@ -119,6 +120,8 @@ Worth knowing:
 - The laser's sound is made by `laser_synth.cpp` and played through Windows, not by the
   game, so the game's own volume settings don't affect it. LASER VOLUME does, and so
   does Start with D-pad up or down.
+- The lasers reach 5 km, but the game only has vehicles and people within a few hundred
+  metres of the player. Aiming from headlights looks no further than 200 m.
 - The boost is a push, not a set speed, so that hills still slow it.
 
 ## Licence

@@ -6,7 +6,7 @@
 
 #include <vector>
 
-constexpr float kLaserRange = 200.0f; // metres
+constexpr float kLaserRange = 5000.0f; // metres, further than the game shows things
 
 // What can stop it
 constexpr int kStopsLaser = kMap | kVehicles | kPeople | kObjects, kLeavesToo = kStopsLaser | kLeaves;

@@ -56,6 +56,7 @@ Page player_page()
 		switch_item(switches::playerInvincible),
 		switch_item(switches::neverWanted),
 		{"LOSE A WANTED STAR", lose_a_star},
+		switch_item(switches::superJump),
 	}};
 }
 

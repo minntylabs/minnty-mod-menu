@@ -44,7 +44,7 @@ struct World
 	int fires = 0;
 	UINT64 gun = 0; // in the player's hand
 	bool trigger = false, aiming = false, shooting = false;
-	float steering = 0;
+	float steering = 0, stickAhead = 0; // the left stick
 	int clock = 14 * 3600 + 30 * 60; // seconds
 	std::string weather, keptWeather;
 	std::map<int, Car> cars;

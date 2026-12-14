@@ -1,7 +1,8 @@
-// A gun that throws the vehicles and people it hits high into the air.
+// A gun that throws the vehicles and people it hits through the air, away from the
+// player in a random direction.
 #pragma once
 
 #include "core/natives.h"
 
-// Called once a frame, with whether it is switched on and in the player's hands.
-void update_levitating_gun(Ped player, bool inHand);
+// Called every frame that `gun` is in the player's hands and this is switched on.
+void update_levitating_gun(Ped player, Hash gun);

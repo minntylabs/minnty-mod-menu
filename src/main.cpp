@@ -12,6 +12,7 @@
 #include "menu/message.h"
 #include "menu/pages.h"
 #include "player/player.h"
+#include "player/super_jump.h"
 #include "player/weapons.h"
 #include "vehicle/adverts.h"
 #include "vehicle/auto_camera.h"
@@ -36,6 +37,7 @@ static void run()
 		update_controller(menu.is_open());
 		update_spawner();
 		update_player();
+		update_super_jump();
 		update_weapons();
 		update_protection();
 		update_throwing();

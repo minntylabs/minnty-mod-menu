@@ -379,40 +379,136 @@ void test_laser_gun()
 	world.inLaser = 21;
 	frames(1);
 	CHECK(world.cars[21].dead);
+	world.cars[22] = {1, {0, 900, 0}, {}}; // far away
+	world.inLaser = 22;
+	frames(1);
+	CHECK(last_line_end().y > 1000 && world.cars[22].dead);
+	CHECK(calls[kTriangle].size() < 1000);
 	world.trigger = world.aiming = false;
 	frames(1);
 	CHECK(calls[kTriangle].empty());
 }
 
+// Thrown away from the player, who is at the origin, and off the ground
+bool thrown_away(const Vec &velocity, float expected)
+{
+	return velocity.y > -0.01f && velocity.z > expected * 0.17f && std::fabs(speed(velocity) - expected) < 0.1f;
+}
+
 void test_levitating_gun()
 {
+	auto shots = [] { return calls[0x867654CBC7606F2C].size(); };
 	world.cars.clear();
 	world.gun = 0xAF3696A1;
 	world.cars[20] = {1, {0, 20, 0}, {}};
 	world.cars[20].person = true;
 	world.cars[21] = {1, {0, 30, 0}, {0, 5, 0}};
-	for (int each : {20, 21})
+	world.inLaser = 20;
+	world.trigger = true; // a quick pull, let go before the gun is up
+	frames(1);
+	world.trigger = false;
+	CHECK(shots() == 0);
+	world.aiming = true;
+	frames(3);
+	CHECK(shots() == 1 && thrown_away(world.cars[20].velocity, 30));
+	world.inLaser = 21;
+	bool left = false, right = false;
+	for (int i = 0; i < 40; i++) // with no wait between them
 	{
-		world.inLaser = each;
-		world.shooting = true;
-		frames(3);
-		world.shooting = false;
+		world.trigger = true;
 		frames(1);
+		CHECK(shots() == 1 && thrown_away(world.cars[21].velocity, 45) && !world.cars[21].dead);
+		(world.cars[21].velocity.x < 0 ? left : right) = true;
+		world.trigger = false;
+		frames(1);
+		CHECK(shots() == 0);
 	}
-	CHECK(world.cars[20].velocity.z > 25);
-	CHECK(world.cars[21].velocity.z > 40 && world.cars[21].velocity.y == 5 && !world.cars[21].dead);
+	CHECK(left && right);
+	world.trigger = true;
+	frames(1);
+	Sleep(250);
+	frames(3);
+	CHECK(shots() == 1); // again, as it is still held
+	world.trigger = false;
+
+	world.cars[7] = {1, {}, {}}; // from a vehicle, with the gun's own shots
+	world.inVehicle = 7;
+	world.cars[21].velocity = {};
+	world.shooting = true;
+	frames(2);
+	CHECK(shots() == 0 && thrown_away(world.cars[21].velocity, 45));
+	world.shooting = false;
+	world.inVehicle = 0;
+
 	open_at(2);
 	save_drawing("weapon");
 	choose(3); // off
 	press(VK_F9);
 	world.cars[21].velocity = {};
-	world.shooting = true;
+	world.trigger = true;
 	frames(2);
-	CHECK(world.cars[21].velocity.z == 0);
-	world.shooting = false;
+	CHECK(shots() == 0 && speed(world.cars[21].velocity) == 0);
+	world.trigger = world.aiming = false;
 	world.gun = 0;
 	world.inLaser = 0;
 	frames(1);
+}
+
+void test_super_jump()
+{
+	constexpr UINT64 kCanGoLimp = 0xB128377056A54E2A;
+	world.cars.clear();
+	world.inVehicle = 0;
+	Vec &velocity = world.cars[kPlayerPed].velocity;
+	auto tap = [] {
+		world.jumpButton = true;
+		frames(1);
+		world.jumpButton = false;
+	};
+	world.airborne = true;
+	tap();
+	CHECK(speed(velocity) == 0); // starts off
+	world.airborne = false;
+	open_at(1);
+	choose(3);
+	CHECK(shows("SUPER JUMP (X)"));
+	save_drawing("player");
+	press(VK_F9);
+
+	tap();
+	CHECK(speed(velocity) == 0); // until the feet leave the ground
+	world.airborne = true;
+	frames(1);
+	CHECK(std::fabs(velocity.z - 24.2f) < 0.5f); // 30 m high
+	CHECK(calls[kCanGoLimp].size() == 1 && !(calls[kCanGoLimp][0][1] & 1));
+	world.stickAhead = 1;
+	frames(30);
+	CHECK(std::fabs(velocity.y - 15) < 0.5f && std::fabs(velocity.x) < 0.1f);
+	frames(120);
+	CHECK(std::fabs(velocity.y - 40) < 0.5f); // the fastest
+	world.stickAhead = 0;
+	world.steering = 1;
+	frames(30);
+	CHECK(velocity.x > 5 && speed({velocity.x, velocity.y, 0}) < 40.5f);
+	world.steering = 0;
+	Sleep(200);
+	velocity.z = -20;
+	frames(1);
+	CHECK(velocity.z == -20); // falling is left to the game
+	tap();
+	CHECK(velocity.z > 23 && velocity.y > 20); // another, in the air
+
+	world.airborne = false;
+	Sleep(550);
+	frames(1);
+	CHECK(calls[kCanGoLimp].size() == 1 && (calls[kCanGoLimp][0][1] & 1)); // as before
+	velocity = {};
+	frames(2);
+	CHECK(speed(velocity) == 0); // landed
+	open_at(1);
+	choose(3); // off again
+	press(VK_F9);
+	world.cars.clear();
 }
 
 void test_equipping()
@@ -582,6 +678,7 @@ extern "C" int run_tests()
 		test_laser_colour();
 		test_laser_gun();
 		test_levitating_gun();
+		test_super_jump();
 		test_equipping();
 		test_laser_volume();
 		test_laser_sound();

@@ -87,3 +87,13 @@ float levitating_strength()
 {
 	return read_number("LevitatingGun", "Strength", 1.0f, 3.0f);
 }
+
+float super_jump_height()
+{
+	return read_number("SuperJump", "Height", 30.0f, 200.0f);
+}
+
+float super_jump_speed()
+{
+	return read_number("SuperJump", "Speed", 40.0f, 100.0f);
+}

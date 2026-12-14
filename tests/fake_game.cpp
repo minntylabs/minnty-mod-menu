@@ -144,8 +144,9 @@ void answer()
 		break;
 	case 0x6B83617E04503888: result[0] = ++world.fires; break;            // START_SCRIPT_FIRE
 	case 0x8702416E512EC454: result[0] = 1; break;                        // HAS_NAMED_PTFX_ASSET_LOADED
-	case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;
-	case 0x11E65974A982637C: return_float(world.steering); break;
+	case 0x580417101DDB492F: case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;
+	case 0x11E65974A982637C: return_float(arguments[1] == 31 ? -world.stickAhead : world.steering); break;
+	case 0x79CFD9827CC979B6: result[0] = static_cast<UINT64>(-1); break;  // GET_PED_PARACHUTE_STATE
 	case 0x15C40837039FFAF7: return_float(1 / 60.0f); break;              // GET_FRAME_TIME
 	case 0x25223CA6B4D20B7F: result[0] = world.clock / 3600; break;
 	case 0x13D2B8ADD79640F2: result[0] = world.clock / 60 % 60; break;

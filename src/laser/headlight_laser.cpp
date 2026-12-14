@@ -9,6 +9,7 @@
 
 namespace {
 
+constexpr float kAimRange = 200.0f; // metres. The beam itself goes on much further
 constexpr float kAheadOfVehicle = 0.9f, kAboveVehicle = 0.5f; // so that the light falls on the bonnet
 
 // Kept from when the button goes down until it is let go
@@ -23,7 +24,7 @@ Firing aim(Vehicle vehicle)
 {
 	Firing result;
 	result.vehicle = vehicle;
-	if (const Vehicle target = laser_target(vehicle, kLaserRange))
+	if (const Vehicle target = laser_target(vehicle, kAimRange))
 	{
 		const Vector3 middle = middle_of(target);
 		result.atTarget = true;

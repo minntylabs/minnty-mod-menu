@@ -1,0 +1,6 @@
+// Jumping very high on foot with the game's own jump button. It works in the air
+// too, so that jumps can be chained, and the left stick steers until landing.
+#pragma once
+
+// Called once a frame.
+void update_super_jump();

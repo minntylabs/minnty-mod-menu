@@ -17,3 +17,5 @@ float chaos_strength(); // these two replace ram_strength and crash_speed_loss d
 float chaos_speed_loss();
 float laser_aim_angle(); // how far to each side it looks for a vehicle, in degrees
 float levitating_strength(); // 1 is normal
+float super_jump_height(); // metres
+float super_jump_speed(); // the most the stick can reach in the air, in metres a second
