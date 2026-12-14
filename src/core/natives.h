@@ -79,6 +79,7 @@ inline bool IS_PED_RAGDOLL(Ped ped) { return detail::call<bool>(0x47E4E977581C5B
 
 // Weapons
 inline Hash GET_SELECTED_PED_WEAPON(Ped ped) { return detail::call<Hash>(0x0A6DB4965674D243, ped); }
+inline void SET_CURRENT_PED_WEAPON(Ped ped, Hash weapon, bool atOnce) { detail::call<void>(0xADF692B254977C0C, ped, weapon, atOnce); }
 inline Entity GET_CURRENT_PED_WEAPON_ENTITY_INDEX(Ped ped) { return detail::call<Entity>(0x3B390A939AF0B5FC, ped, false); }
 inline bool IS_PED_SHOOTING(Ped ped) { return detail::call<bool>(0x34616828CD07F1A1, ped); }
 inline bool IS_WEAPON_VALID(Hash weapon) { return detail::call<bool>(0x937C71165CF334B3, weapon); }

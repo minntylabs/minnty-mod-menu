@@ -415,6 +415,26 @@ void test_levitating_gun()
 	frames(1);
 }
 
+void test_equipping()
+{
+	world.inVehicle = 0;
+	world.weapons.erase(0x476BF155);
+	open_at(2);
+	choose(4);
+	CHECK(world.gun == 0x476BF155 && shows("laser gun in hand"));
+	choose(1);
+	CHECK(world.gun == 0xAF3696A1);
+	world.gun = 0;
+	world.cars[7] = {1, {}, {}};
+	world.inVehicle = 7;
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(world.gun == 0 && shows("get out of the vehicle first"));
+	save_drawing("weapon");
+	press(VK_F9);
+	world.inVehicle = 0;
+}
+
 void test_laser_volume()
 {
 	open_at(3);
@@ -562,6 +582,7 @@ extern "C" int run_tests()
 		test_laser_colour();
 		test_laser_gun();
 		test_levitating_gun();
+		test_equipping();
 		test_laser_volume();
 		test_laser_sound();
 		test_rainy_ride();

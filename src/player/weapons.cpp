@@ -43,3 +43,10 @@ void update_weapons()
 	nextCheck = now + kCheckEvery;
 	give(true);
 }
+
+void equip_weapon(Hash weapon)
+{
+	const Ped ped = native::PLAYER_PED_ID();
+	if (!native::HAS_PED_GOT_WEAPON(ped, weapon)) native::GIVE_WEAPON_TO_PED(ped, weapon, kAmmo, false, false);
+	native::SET_CURRENT_PED_WEAPON(ped, weapon, true);
+}

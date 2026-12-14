@@ -3,12 +3,35 @@
 #include "core/switches.h"
 #include "guns/laser_gun.h"
 #include "guns/levitating_gun.h"
+#include "menu/message.h"
+#include "player/weapons.h"
 
 namespace {
 
 constexpr Hash kUnholyHellbringer = 0x476BF155, kUpNAtomizer = 0xAF3696A1;
 
+void equip(Hash gun, const char *message)
+{
+	if (native::IS_PED_IN_ANY_VEHICLE(native::PLAYER_PED_ID(), true))
+	{
+		show_message("get out of the vehicle first");
+		return;
+	}
+	equip_weapon(gun);
+	show_message(message);
+}
+
 } // namespace
+
+void equip_laser_gun()
+{
+	equip(kUnholyHellbringer, "laser gun in hand");
+}
+
+void equip_levitating_gun()
+{
+	equip(kUpNAtomizer, "levitating gun in hand");
+}
 
 void update_special_guns()
 {

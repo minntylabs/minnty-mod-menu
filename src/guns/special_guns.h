@@ -4,3 +4,7 @@
 
 // Called once a frame.
 void update_special_guns();
+
+// Put them in the player's hands, unless the player is in a vehicle.
+void equip_laser_gun();
+void equip_levitating_gun();

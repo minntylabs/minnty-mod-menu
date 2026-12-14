@@ -51,6 +51,7 @@ On the keyboard:
 | | GIVE ALL NOW | Also fills up the ones the player has |
 | | HELLBRINGER: LASER | The Unholy Hellbringer, a ray gun, fires the laser wherever the crosshair points, for as long as the trigger is held. Only on foot |
 | | UP-N-ATOMIZER: LEVITATE | The Up-n-Atomizer, a ray pistol, throws the vehicle or person it hits high into the air |
+| | EQUIP LASER GUN, EQUIP LEVITATING GUN | Puts the Hellbringer or the Up-n-Atomizer in the player's hands. Only on foot |
 | | LASER COLOUR, LASER VOLUME | The same as in VEHICLE, and for both lasers |
 | VEHICLE | SPAWN A VEHICLE | By type, then by the name used in the game |
 | | START IN DRIVER'S SEAT | Puts the player straight into a spawned vehicle |

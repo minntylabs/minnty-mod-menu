@@ -124,6 +124,7 @@ void answer()
 	case 0x524AC5ECEA15343E: result[0] = arguments[0] == kPlayerPed || (world.cars.count(static_cast<int>(arguments[0])) && car().person); break; // IS_ENTITY_A_PED
 	case 0x47E4E977581C5B55: result[0] = car().limp; break;               // IS_PED_RAGDOLL
 	case 0xAE99FB955581844A: car().limp = true; break;                    // SET_PED_TO_RAGDOLL
+	case 0xADF692B254977C0C: if (world.weapons.count(arguments[1])) world.gun = arguments[1]; break; // SET_CURRENT_PED_WEAPON
 	case 0x0A6DB4965674D243: result[0] = world.gun; break;                // GET_SELECTED_PED_WEAPON
 	case 0x7EE53118C892B513: result[0] = world.aiming; break;             // GET_PED_CONFIG_FLAG
 	case 0x34616828CD07F1A1: result[0] = world.shooting; break;           // IS_PED_SHOOTING

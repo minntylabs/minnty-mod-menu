@@ -2,6 +2,7 @@
 
 #include "core/choices.h"
 #include "core/levels.h"
+#include "guns/special_guns.h"
 #include "laser/laser_sound.h"
 #include "menu/message.h"
 #include "player/player.h"
@@ -68,6 +69,8 @@ Page weapon_page()
 		}},
 		switch_item(switches::laserGun),
 		switch_item(switches::levitatingGun),
+		{"EQUIP LASER GUN", equip_laser_gun},
+		{"EQUIP LEVITATING GUN", equip_levitating_gun},
 		choice_item(choices::laserColour),
 		level_item(levels::laserVolume, sample_laser_sound),
 	}};
