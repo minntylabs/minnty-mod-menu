@@ -15,4 +15,4 @@ float crash_damage();
 float crash_speed_loss(); // the fraction lost in a normal collision
 float chaos_strength(); // these two replace ram_strength and crash_speed_loss during EXTRA CHAOS
 float chaos_speed_loss();
-float laser_volume(); // from 0 to 1
+float laser_aim_angle(); // how far to each side it looks for a vehicle, in degrees

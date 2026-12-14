@@ -7,7 +7,8 @@
 struct Row
 {
 	std::string text;
-	const bool *state; // shown as ON or OFF, unless null
+	std::string value; // at the right
+	bool faint = false; // the value
 };
 
 // `note` goes at the right of the title. `longList` gives a

@@ -127,12 +127,15 @@ void answer()
 	case 0x44A8FCB8ED227738: return_vector(moved(position_of(static_cast<int>(arguments[0])), {arguments[1] == 3 ? -0.7f : 0.7f, 2, 0}, 1)); break;
 	case 0xA200EB1EE790F448: return_vector({0, -6, 2}); break;            // GET_FINAL_RENDERED_CAM_COORD
 	case 0x377906D8A31E5586: result[0] = 1; break;                        // a straight line
-	case 0x3D87450E15D98694:                                              // and what it met
+	case 0x65287525D951F6BE:                                              // and what it met
 		result[0] = 2;
-		*reinterpret_cast<int *>(arguments[1]) = world.inLaser != 0;
-		write_vector(2, world.cars.count(world.inLaser) ? world.cars[world.inLaser].position : Vec{});
-		*reinterpret_cast<int *>(arguments[4]) = world.inLaser;
+		*reinterpret_cast<int *>(arguments[1]) = world.inLaser || world.materialInLaser;
+		write_vector(2, world.cars.count(world.inLaser) ? world.cars[world.inLaser].position : Vec{0, 30, 0});
+		write_vector(3, {0, -1, 0});
+		*reinterpret_cast<std::uint32_t *>(arguments[4]) = static_cast<std::uint32_t>(world.materialInLaser);
+		*reinterpret_cast<int *>(arguments[5]) = world.inLaser;
 		break;
+	case 0x6B83617E04503888: result[0] = ++world.fires; break;            // START_SCRIPT_FIRE
 	case 0x8702416E512EC454: result[0] = 1; break;                        // HAS_NAMED_PTFX_ASSET_LOADED
 	case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;
 	case 0x11E65974A982637C: return_float(world.steering); break;

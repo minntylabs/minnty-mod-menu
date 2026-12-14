@@ -13,6 +13,8 @@ struct Item
 	std::string label;
 	std::function<void()> choose;
 	const Switch *shown = nullptr; // whose ON or OFF to show beside it
+	std::function<std::string()> value = nullptr; // or else this, if any
+	std::function<void(int)> adjust = nullptr; // for left and right: -1 or 1
 };
 
 struct Page
@@ -41,6 +43,7 @@ private:
 	void handle_keys();
 	void go_back();
 	void move(int by, bool wrap);
+	void adjust(int direction);
 	void choose();
 	void draw() const;
 

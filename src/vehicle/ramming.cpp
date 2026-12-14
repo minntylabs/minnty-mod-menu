@@ -4,6 +4,7 @@
 #include "vehicle/ramming.h"
 
 #include "vehicle/crash_damage.h"
+#include "vehicle/nearby.h"
 #include "core/switches.h"
 #include "core/settings.h"
 #include "core/vectors.h"
@@ -14,7 +15,6 @@
 
 namespace {
 
-constexpr int kMaxVehicles = 1024;
 constexpr float kNearby = 40.0f; // metres, between the vehicles' centres
 
 // Below this, about 15 mph, the game's own collision is left alone.
@@ -60,19 +60,6 @@ float throw_strength()
 float speed_loss()
 {
 	return switches::extraChaos.on ? chaos_speed_loss() : crash_speed_loss();
-}
-
-std::vector<Vehicle> vehicles_near(Vehicle vehicle)
-{
-	static int all[kMaxVehicles];
-	int count = shv::getAllVehicles(all, kMaxVehicles);
-	Vector3 here = native::GET_ENTITY_COORDS(vehicle, false);
-	std::vector<Vehicle> found;
-	for (int i = 0; i < count; i++)
-		if (all[i] != vehicle && length(native::GET_ENTITY_COORDS(all[i], false) - here) < kNearby &&
-			!native::IS_THIS_MODEL_A_TRAIN(native::GET_ENTITY_MODEL(all[i])))
-			found.push_back(all[i]);
-	return found;
 }
 
 Vector3 earlier_velocity(Vehicle vehicle)
@@ -147,7 +134,7 @@ void update_ramming(Vehicle vehicle)
 	ramming.vehicle = vehicle;
 	ramming.lastUpdate = now;
 
-	std::vector<Vehicle> others = vehicles_near(vehicle);
+	std::vector<Vehicle> others = vehicles_near(vehicle, kNearby);
 	// Speeds from before the last collision would undo the loss from it.
 	Vector3 course = now < ramming.holdUntil ? ramming.course : earlier_velocity(vehicle);
 	for (Vehicle other : others)

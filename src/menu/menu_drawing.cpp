@@ -99,9 +99,9 @@ void draw_page(const std::string &title, const std::string &note, const std::vec
 		Box row = {content.left, content.top + i * kRowHeight, content.width, kRowHeight};
 		if (highlighted) draw_box(row, kLightBlue);
 		draw_text(rows[i].text, row, kTextFont, highlighted ? kBlack : kWhite, Align::Left);
-		if (!rows[i].state) continue;
+		if (rows[i].value.empty()) continue;
 		Colour on = highlighted ? kBlack : kLightBlue, off = highlighted ? kOffHighlighted : kOff;
-		draw_text(*rows[i].state ? "ON" : "OFF", row, kTextFont, *rows[i].state ? on : off, Align::Right);
+		draw_text(rows[i].value, row, kTextFont, rows[i].faint ? off : on, Align::Right);
 	}
 }
 

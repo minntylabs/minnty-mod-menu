@@ -1,5 +1,7 @@
 #include "menu/pages.h"
 
+#include "core/levels.h"
+#include "laser/laser_sound.h"
 #include "menu/message.h"
 #include "player/player.h"
 #include "player/weapons.h"
@@ -15,6 +17,20 @@ namespace {
 Item switch_item(Switch &which)
 {
 	return {which.label, [&which] { flip(which); }, &which};
+}
+
+// Left and right change it, and so does choosing it, which starts again after 100%.
+// `changed` is called after each change.
+Item level_item(Level &which, void (*changed)())
+{
+	constexpr int kStep = 10;
+	auto change_by = [&which, changed](int percent) {
+		change(which, percent);
+		changed();
+	};
+	return {which.label, [&which, change_by] { change_by(which.percent < 100 ? kStep : -100); }, nullptr,
+	        [&which] { return "< " + std::to_string(which.percent) + "% >"; },
+	        [change_by](int direction) { change_by(direction * kStep); }};
 }
 
 // `makePage` is only called when the item is chosen.
@@ -73,6 +89,7 @@ Page vehicle_page(Menu &menu)
 		switch_item(switches::knockAside),
 		switch_item(switches::extraChaos),
 		switch_item(switches::laser),
+		level_item(levels::laserVolume, sample_laser_sound),
 	}};
 }
 

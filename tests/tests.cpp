@@ -1,7 +1,7 @@
 #include "check.h"
 #include "controller_tests.h"
 #include "fake_game.h"
-#include "vehicle/laser_synth.h"
+#include "laser/laser_synth.h"
 
 #include <algorithm>
 #include <cmath>
@@ -274,6 +274,63 @@ void test_laser()
 	CHECK(triangles() == 0);
 }
 
+// Where the last straight line tested went to
+Vec last_line_end()
+{
+	const Arguments &line = calls[0x377906D8A31E5586].back();
+	return {as_float(line[3]), as_float(line[4]), as_float(line[5])};
+}
+
+void test_laser_aim_and_fires()
+{
+	drive_at(10);
+	world.laserButton = true;
+	world.cars[8] = {1, {30, 40, 0}, {}}; // too far to the side
+	frames(1);
+	Sleep(250);
+	frames(1);
+	CHECK(std::fabs(last_line_end().x - 0.7f) < 0.01f); // straight ahead
+
+	world.cars[9] = {1, {10, 80, -3}, {}};
+	world.cars[10] = {1, {-6, 40, 0}, {}}; // nearer
+	world.inLaser = 10;
+	frames(1);
+	CHECK(last_line_end().x < -10 && world.cars[10].dead);
+	frames(1);
+	CHECK(last_line_end().x < -10); // for a moment longer
+	Sleep(250);
+	world.inLaser = 9;
+	frames(1);
+	CHECK(last_line_end().x > 10 && last_line_end().z < -3 && world.cars[9].dead);
+
+	world.cars.erase(9);
+	world.cars.erase(10);
+	world.inLaser = 0;
+	world.materialInLaser = 0x46CA81E8; // concrete
+	frames(2);
+	CHECK(world.fires == 0);
+	world.materialInLaser = 0x8DD4EBB9; // a tree
+	frames(5);
+	CHECK(world.fires == 1);
+	world.materialInLaser = 0;
+	world.laserButton = false;
+	frames(1);
+}
+
+void test_laser_volume()
+{
+	open_at(3);
+	down(9);
+	CHECK(shows("LASER VOLUME") && shows("< 0% >"));
+	press(VK_NUMPAD6);
+	CHECK(shows("< 10% >"));
+	save_drawing("vehicle");
+	press(VK_NUMPAD4);
+	press(VK_NUMPAD4);
+	CHECK(shows("< 0% >"));
+	press(VK_F9);
+}
+
 void test_laser_sound()
 {
 	LaserSynth synth;
@@ -398,6 +455,8 @@ extern "C" int run_tests()
 		test_knocking_aside();
 		test_extra_chaos();
 		test_laser();
+		test_laser_aim_and_fires();
+		test_laser_volume();
 		test_laser_sound();
 		test_rainy_ride();
 		test_time_and_weather();

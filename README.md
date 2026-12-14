@@ -57,7 +57,8 @@ On the keyboard:
 | | BOOST WITH A | Holding it goes well beyond the normal top speed |
 | | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
 | | EXTRA CHAOS | Like KNOCK ASIDE, whether that is on or not, but they are thrown much harder and the player loses hardly any speed. Off at first |
-| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch, with a sound. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch, and set fire to trees, bushes and wood. They snap to the nearest vehicle ahead. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER VOLUME | D-pad left and right, or number pad 4 and 6, change it |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
@@ -72,7 +73,7 @@ Switches stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost, knock aside and extra chaos feel, how loud the laser is, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, and RAINY RIDE's motorbike, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building
@@ -88,6 +89,7 @@ then draws the menu's pages as pictures.
 | `src/controller/` | Which of the controller's buttons the game sees, and the game's volume |
 | `src/menu/` | Keys, moving around, how it looks, and what is in it (`pages.cpp`) |
 | `src/player/`, `src/vehicle/`, `src/world/` | What the options do |
+| `src/laser/` | The laser: aiming, looks, light, fires and sound |
 | `src/core/` | Script Hook V, the game's functions, switches and settings |
 | `src/data/` | Vehicles and weapons, rebuilt by `tools/update_lists.py` |
 | `tests/` | The tests |
@@ -109,8 +111,8 @@ Worth knowing:
   function stops that, so `adverts.cpp` changes one byte of the game's code in memory.
   A game update could move that code: then it changes nothing, and says so.
 - The laser's sound is made by `laser_synth.cpp` and played through Windows, not by the
-  game, so the game's own volume settings don't affect it, but Start with D-pad up or
-  down does.
+  game, so the game's own volume settings don't affect it. LASER VOLUME does, and so
+  does Start with D-pad up or down.
 - The boost is a push, not a set speed, so that hills still slow it.
 
 ## Licence

@@ -2,7 +2,7 @@
 
 #include "core/natives.h"
 #include "vehicle/air_steering.h"
-#include "vehicle/laser.h"
+#include "laser/laser.h"
 #include "vehicle/launch.h"
 #include "vehicle/nitro.h"
 #include "vehicle/ramming.h"

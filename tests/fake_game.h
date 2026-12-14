@@ -38,6 +38,8 @@ struct World
 	bool airborne = false;
 	bool jumpButton = false, boostButton = false, laserButton = false;
 	int inLaser = 0; // the vehicle that a straight line meets, if any
+	UINT64 materialInLaser = 0; // or else a part of the map made of this
+	int fires = 0;
 	float steering = 0;
 	int clock = 14 * 3600 + 30 * 60; // seconds
 	std::string weather, keptWeather;

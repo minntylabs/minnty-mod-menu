@@ -140,7 +140,10 @@ inline int START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE(float x1, float y1, 
 {
 	return detail::call<int>(0x377906D8A31E5586, x1, y1, z1, x2, y2, z2, kinds, ignored, options);
 }
-inline int GET_SHAPE_TEST_RESULT(int test, int *hit, Vector3 *where, Vector3 *facing, Entity *entity) { return detail::call<int>(0x3D87450E15D98694, test, hit, where, facing, entity); }
+inline int GET_SHAPE_TEST_RESULT_INCLUDING_MATERIAL(int test, int *hit, Vector3 *where, Vector3 *facing, Hash *material, Entity *entity)
+{
+	return detail::call<int>(0x65287525D951F6BE, test, hit, where, facing, material, entity);
+}
 
 // Shapes, lights and particles in the world
 // The triangle is only seen from the side that (b - a) x (c - a) points to.
@@ -156,6 +159,9 @@ inline void START_PARTICLE_FX_NON_LOOPED_AT_COORD(const char *effect, float x, f
 {
 	detail::call<void>(0x25129531F77B9ED3, effect, x, y, z, 0.0f, 0.0f, 0.0f, scale, false, false, false);
 }
+
+inline int START_SCRIPT_FIRE(float x, float y, float z, int spreadsTo, bool gas) { return detail::call<int>(0x6B83617E04503888, x, y, z, spreadsTo, gas); }
+inline void REMOVE_SCRIPT_FIRE(int fire) { detail::call<void>(0x7FF548385680673F, fire); }
 
 // Controls and camera
 inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detail::call<void>(0xFE99B66D079CF6BC, group, control, disable); }

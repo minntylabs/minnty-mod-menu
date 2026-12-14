@@ -1,7 +1,7 @@
-#include "vehicle/laser_sound.h"
+#include "laser/laser_sound.h"
 
-#include "core/settings.h"
-#include "vehicle/laser_synth.h"
+#include "core/levels.h"
+#include "laser/laser_synth.h"
 
 #include <windows.h>
 
@@ -15,9 +15,10 @@ namespace {
 constexpr int kChannels = 2;
 constexpr int kBlocks = 4, kBlockLength = LaserSynth::kSampleRate / 80; // 12.5 ms each
 constexpr ULONGLONG kStopAfter = 120; // ms without a call, longer than a slow frame
+constexpr ULONGLONG kSampleLasts = 600;
 constexpr DWORD kStuckAfter = 1000;   // ms, as when the sound device has gone
 
-std::atomic<ULONGLONG> lastFired{0};
+std::atomic<ULONGLONG> soundUntil{0};
 std::atomic<float> volume{1.0f};
 HANDLE wake = nullptr;
 
@@ -29,7 +30,7 @@ struct Block
 
 void fill(Block &block, LaserSynth &synth)
 {
-	const bool firing = GetTickCount64() - lastFired < kStopAfter;
+	const bool firing = GetTickCount64() < soundUntil;
 	const float strength = volume * 32767.0f;
 	for (int i = 0; i < kBlockLength; i++)
 	{
@@ -93,20 +94,30 @@ DWORD WINAPI sound_thread(void *)
 	for (;;)
 	{
 		WaitForSingleObject(wake, INFINITE);
-		if (GetTickCount64() - lastFired < kStopAfter) play();
+		if (GetTickCount64() < soundUntil) play();
 	}
 }
 
 } // namespace
 
-void keep_laser_sounding()
+static void sound_for(ULONGLONG milliseconds)
 {
-	volume = laser_volume();
-	lastFired = GetTickCount64();
+	volume = levels::laserVolume.percent / 100.0f;
+	soundUntil = GetTickCount64() + milliseconds;
 	if (!wake)
 	{
 		wake = CreateEventA(nullptr, FALSE, FALSE, nullptr);
 		if (HANDLE thread = CreateThread(nullptr, 0, sound_thread, nullptr, 0, nullptr)) CloseHandle(thread);
 	}
 	SetEvent(wake);
+}
+
+void keep_laser_sounding()
+{
+	sound_for(kStopAfter);
+}
+
+void sample_laser_sound()
+{
+	sound_for(kSampleLasts);
 }

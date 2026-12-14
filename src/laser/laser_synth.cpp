@@ -1,4 +1,4 @@
-#include "vehicle/laser_synth.h"
+#include "laser/laser_synth.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,14 +14,13 @@ constexpr float kFadeIn = 0.015f, kFadeOut = 0.18f; // seconds
 constexpr float kNotes[] = {82.0f, 82.9f, 164.6f}; // hertz
 constexpr float kSinksTo = 0.5f; // the pitch at the end of fading out
 
-constexpr float kZapFrom = 2200.0f, kZapTo = 160.0f, kZapFalls = 0.05f;
 constexpr float kFlutter = 17.0f; // hertz
 
 constexpr float kBuzzSmoothing = 0.22f; // less is duller
 constexpr float kFizzPitch = 4200.0f;   // hertz
 constexpr float kCracklesPerSecond = 45.0f, kCrackleLasts = 0.012f;
 
-constexpr float kBuzzLevel = 0.75f, kFizzLevel = 0.22f, kCrackleLevel = 0.6f, kZapLevel = 0.6f;
+constexpr float kBuzzLevel = 0.75f, kFizzLevel = 0.22f, kCrackleLevel = 0.6f;
 constexpr float kOverallLevel = 0.5f;
 
 float advance(float &phase, float hertz)
@@ -43,10 +42,8 @@ float LaserSynth::random()
 
 float LaserSynth::next(bool firing)
 {
-	if (firing && silent()) sinceStart = 0.0f;
 	loudness = std::clamp(loudness + (firing ? kStep / kFadeIn : -kStep / kFadeOut), 0.0f, 1.0f);
 	if (silent()) return 0.0f;
-	sinceStart += kStep;
 
 	const float pitch = firing ? 1.0f : kSinksTo + (1.0f - kSinksTo) * loudness;
 	float buzz = 0.0f;
@@ -62,9 +59,6 @@ float LaserSynth::next(bool firing)
 	crackle *= 1.0f - kStep / kCrackleLasts;
 	const float fizz = noiseBand * (kFizzLevel + kCrackleLevel * crackle);
 
-	const float fallen = std::exp(-sinceStart / kZapFalls);
-	const float zap = std::sin(kFullTurn * advance(zapPhase, kZapTo + (kZapFrom - kZapTo) * fallen)) * fallen;
-
-	const float mixed = buzzSmoothed * flutter * kBuzzLevel + fizz + zap * kZapLevel;
+	const float mixed = buzzSmoothed * flutter * kBuzzLevel + fizz;
 	return std::tanh(mixed * 1.8f) * kOverallLevel * loudness * loudness;
 }

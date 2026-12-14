@@ -1,8 +1,12 @@
-#include "vehicle/laser.h"
+#include "laser/laser.h"
 
+#include "core/line_test.h"
 #include "core/vectors.h"
-#include "vehicle/laser_beam.h"
-#include "vehicle/laser_sound.h"
+#include "laser/laser_aim.h"
+#include "laser/laser_beam.h"
+#include "laser/laser_fires.h"
+#include "laser/laser_light.h"
+#include "laser/laser_sound.h"
 
 #include <unordered_map>
 #include <vector>
@@ -11,10 +15,8 @@ namespace {
 
 constexpr float kRange = 200.0f; // metres
 
-// What stops it: the ground and buildings, vehicles, and objects. Not people.
-constexpr int kStoppedBy = 1 | 2 | 16;
-constexpr int kUsualOptions = 7;
-constexpr int kTestDone = 2;
+// What stops it. People don't, and nor do leaves when it is aimed at a vehicle.
+constexpr int kStoppedBy = kMap | kVehicles | kObjects;
 
 // One that can't be blown up is tried again only this often.
 constexpr DWORD kExplodeAgainAfter = 1000;
@@ -50,34 +52,38 @@ void explode(Entity hit)
 	native::EXPLODE_VEHICLE(hit, true, false);
 }
 
-void fire(int number, Vehicle vehicle, const Vector3 &start, const Vector3 &direction)
+LaserBeam fire(int number, Vehicle vehicle, const Vector3 &start, const Vector3 &direction, int stoppedBy)
 {
 	LaserBeam beam = {number, start, start + direction * kRange, false};
-	const int test = native::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE(
-		start.x, start.y, start.z, beam.end.x, beam.end.y, beam.end.z, kStoppedBy, vehicle, kUsualOptions);
-	int hit = 0;
-	Vector3 where = {}, facing = {};
-	Entity entity = 0;
-	if (native::GET_SHAPE_TEST_RESULT(test, &hit, &where, &facing, &entity) == kTestDone && hit)
-	{
-		beam.end = where;
-		beam.landed = true;
-		explode(entity);
-	}
-	draw_laser_beam(beam);
+	const Obstacle obstacle = first_in_way(beam.start, beam.end, stoppedBy, vehicle);
+	if (!obstacle.found) return beam;
+	beam.end = obstacle.where;
+	beam.landed = true;
+	explode(obstacle.entity);
+	set_alight(obstacle);
+	return beam;
 }
 
 } // namespace
 
 void update_laser(Vehicle vehicle, bool held)
 {
+	update_laser_fires();
 	if (!vehicle || !held)
 	{
 		exploded.clear();
+		forget_laser_target();
 		return;
 	}
 	keep_laser_sounding();
-	const Vector3 direction = native::GET_ENTITY_FORWARD_VECTOR(vehicle);
-	int number = 0;
-	for (const Vector3 &start : headlights(vehicle)) fire(number++, vehicle, start, direction);
+	const Vehicle target = laser_target(vehicle, kRange);
+	const Vector3 forward = native::GET_ENTITY_FORWARD_VECTOR(vehicle);
+	std::vector<LaserBeam> beams;
+	for (const Vector3 &start : headlights(vehicle))
+	{
+		const Vector3 direction = target ? unit(middle_of(target) - start) : forward;
+		beams.push_back(fire(static_cast<int>(beams.size()), vehicle, start, direction, target ? kStoppedBy : kStoppedBy | kLeaves));
+	}
+	for (const LaserBeam &beam : beams) draw_laser_beam(beam);
+	cast_laser_light(vehicle, beams);
 }

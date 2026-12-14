@@ -1,6 +1,7 @@
 // Starts the menu in the game, and runs it once a frame.
 #include "controller/controller.h"
 #include "core/files.h"
+#include "core/levels.h"
 #include "core/script_hook.h"
 #include "core/switches.h"
 #include "menu/keyboard.h"
@@ -21,6 +22,7 @@
 static void run()
 {
 	load_switches();
+	load_levels();
 	start_controller();
 	Menu menu([&menu] { return main_page(menu); });
 	for (;;)

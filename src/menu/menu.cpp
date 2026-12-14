@@ -49,6 +49,17 @@ void Menu::handle_keys()
 		if (pressed_or_repeating(Key::Left)) move(-screenful, false);
 		if (pressed_or_repeating(Key::Right)) move(screenful, false);
 	}
+	else if (pages.back().items[pages.back().selected].adjust)
+	{
+		if (pressed_or_repeating(Key::Left)) adjust(-1);
+		if (pressed_or_repeating(Key::Right)) adjust(1);
+	}
+	else
+	{
+		// Not to be acted on later, on reaching an item that can be adjusted
+		pressed(Key::Left);
+		pressed(Key::Right);
+	}
 	if (pressed(Key::Back) && pages.size() > 1) go_back();
 	if (pressed(Key::BackOrClose)) go_back();
 	if (!pages.empty() && pressed(Key::Select)) choose();
@@ -70,6 +81,12 @@ void Menu::move(int by, bool wrap)
 	play_sound("NAV_UP_DOWN");
 }
 
+void Menu::adjust(int direction)
+{
+	const Page &page = pages.back();
+	page.items[page.selected].adjust(direction);
+}
+
 void Menu::choose()
 {
 	play_sound("SELECT");
@@ -85,7 +102,13 @@ void Menu::draw() const
 	const int count = static_cast<int>(page.items.size());
 	std::vector<Row> rows;
 	for (int i = page.top; i < std::min(page.top + kRowsShown, count); i++)
-		rows.push_back({page.items[i].label, page.items[i].shown ? &page.items[i].shown->on : nullptr});
+	{
+		const Item &item = page.items[i];
+		if (item.shown)
+			rows.push_back({item.label, item.shown->on ? "ON" : "OFF", !item.shown->on});
+		else
+			rows.push_back({item.label, item.value ? item.value() : ""});
+	}
 	const std::string position = page.longList ? std::to_string(page.selected + 1) + " / " + std::to_string(count) : "";
 	draw_page(page.title, position, rows, page.selected - page.top, page.longList);
 }

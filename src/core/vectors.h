@@ -1,6 +1,7 @@
 // Arithmetic on the game's vectors. x and y are level with the ground, z is up.
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/natives.h"
@@ -24,6 +25,7 @@ inline Vector3 cross(const Vector3 &a, const Vector3 &b)
 	return make_vector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 inline float length(const Vector3 &a) { return std::sqrt(dot(a, a)); }
+inline Vector3 unit(const Vector3 &a) { return a * (1.0f / std::max(length(a), 0.0001f)); }
 inline Vector3 level(const Vector3 &a) { return make_vector(a.x, a.y, 0.0f); }
 
 inline void set_velocity(Entity entity, const Vector3 &velocity)

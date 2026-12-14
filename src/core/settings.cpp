@@ -78,7 +78,7 @@ float chaos_speed_loss()
 	return read_number("ExtraChaos", "SpeedLoss", 2.0f, 50.0f) / 100.0f;
 }
 
-float laser_volume()
+float laser_aim_angle()
 {
-	return read_number("Laser", "Volume", 60.0f, 100.0f) / 100.0f;
+	return read_number("Laser", "AimAngle", 15.0f, 60.0f);
 }

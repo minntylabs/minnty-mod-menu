@@ -1,7 +1,7 @@
 # Third-party notices
 
 The vehicle and weapon lists in `src/data/`, and the identifiers of the game's
-functions in `src/core/natives.h`, come from
+functions in `src/core/natives.h` and materials in `src/laser/laser_fires.cpp`, come from
 [ScriptHookVDotNet](https://github.com/scripthookvdotnet/scripthookvdotnet). They
 have been altered: only what is needed was taken, in a different format. Its licence:
 

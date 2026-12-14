@@ -1,8 +1,9 @@
 // The beam is made of flat strips along the same line, turned to face the camera.
 // Wide faint ones look like a glow. Over them are two whose edges ripple, and the
 // core, which is straight.
-#include "vehicle/laser_beam.h"
+#include "laser/laser_beam.h"
 
+#include "core/noise.h"
 #include "core/vectors.h"
 
 #include <algorithm>
@@ -37,47 +38,12 @@ constexpr float kRipplesPerMetre = 1.3f, kFizzPerMetre = 5.0f;
 constexpr float kRipplesPerSecond = 14.0f, kFizzPerSecond = 35.0f;
 constexpr float kSpikes = 2.2f; // how far the largest stick out, as a multiple of the width
 
-constexpr Colour kLight = {255, 100, 10, 0};
-constexpr float kLightAt[] = {2.0f, 8.0f, 18.0f, 35.0f, 60.0f}; // metres along the beam
-constexpr float kLightRange = 9.0f, kLightBrightness = 3.0f;
-constexpr float kLandingRange = 12.0f, kLandingBrightness = 9.0f;
-
 constexpr int kFlareCorners = 14;
 constexpr float kFlareRadius = 0.55f;
 constexpr float kFlareTowardsCamera = 0.15f; // metres, clear of the surface it is on
 
 constexpr char kSparkAsset[] = "core", kSparks[] = "ent_dst_elec_fire_sp";
 constexpr DWORD kSparksEvery = 80;
-
-// From 0 to 1, and always the same for the same whole number
-float scrambled(int number)
-{
-	std::uint32_t n = static_cast<std::uint32_t>(number) * 0x9E3779B1u;
-	n = (n ^ (n >> 15)) * 0x85EBCA77u;
-	n = (n ^ (n >> 13)) * 0xC2B2AE3Du;
-	return static_cast<float>((n ^ (n >> 16)) & 0xFFFF) / 65535.0f;
-}
-
-// Random, from 0 to 1, but changing smoothly with `at`
-float noise(float at)
-{
-	const float whole = std::floor(at);
-	const float part = at - whole;
-	const int number = static_cast<int>(whole);
-	const float blend = part * part * (3.0f - 2.0f * part);
-	return scrambled(number) * (1.0f - blend) + scrambled(number + 1) * blend;
-}
-
-// In seconds. Starts again every few minutes, to stay precise.
-float clock_seconds()
-{
-	return static_cast<float>(GetTickCount() % 300000) / 1000.0f;
-}
-
-Vector3 unit(const Vector3 &vector)
-{
-	return vector * (1.0f / std::max(length(vector), 0.0001f));
-}
 
 void draw_triangle(const Vector3 &a, const Vector3 &b, const Vector3 &c, const Colour &colour)
 {
@@ -139,11 +105,6 @@ void draw_straight(const Ribbon &ribbon, const Strip &strip)
 	if (wideFrom < ribbon.length) ribbon.draw(wideFrom, ribbon.length, wide, wide, wide, wide, strip.colour);
 }
 
-void light_up(const Vector3 &where, float range, float brightness)
-{
-	native::DRAW_LIGHT_WITH_RANGE(where.x, where.y, where.z, kLight.red, kLight.green, kLight.blue, range, brightness);
-}
-
 // A jagged, flickering star that faces the camera
 void draw_flare(const Vector3 &where, const Vector3 &camera, float seconds)
 {
@@ -199,11 +160,7 @@ void draw_laser_beam(const LaserBeam &beam)
 		draw_straight(ribbon, kCore);
 	}
 
-	const float flicker = 0.75f + 0.5f * noise(seconds * 25.0f);
-	for (float at : kLightAt)
-		if (at < beamLength) light_up(beam.start + along * at, kLightRange, kLightBrightness * flicker);
 	if (!beam.landed) return;
-	light_up(beam.end - along * 0.4f, kLandingRange, kLandingBrightness * flicker);
 	draw_flare(beam.end, camera, seconds);
 	throw_sparks(beam.number, beam.end);
 }
