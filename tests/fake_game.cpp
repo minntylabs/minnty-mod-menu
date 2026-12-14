@@ -135,6 +135,9 @@ void answer()
 	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])) && !car().person; break; // IS_ENTITY_A_VEHICLE
 	case 0x524AC5ECEA15343E: result[0] = arguments[0] == kPlayerPed || (world.cars.count(static_cast<int>(arguments[0])) && car().person); break; // IS_ENTITY_A_PED
 	case 0xAAA34F8A7CB32098: world.falling = false; break;                // CLEAR_PED_TASKS_IMMEDIATELY
+	case 0x560A43136EB58105: world.helmetAllowed = arguments[1] & 1; break; // SET_PED_HELMET
+	case 0xF33BDFE19B309B19: result[0] = world.helmet; break;             // IS_PED_WEARING_HELMET
+	case 0xA7B2458D0AD6DED8: world.helmet = false; break;                 // REMOVE_PED_HELMET
 	case 0x47E4E977581C5B55: result[0] = car().limp; break;               // IS_PED_RAGDOLL
 	case 0xAE99FB955581844A: car().limp = true; break;                    // SET_PED_TO_RAGDOLL
 	case 0xADF692B254977C0C: if (world.weapons.count(arguments[1])) world.gun = arguments[1]; break; // SET_CURRENT_PED_WEAPON

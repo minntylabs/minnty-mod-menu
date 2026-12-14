@@ -969,6 +969,98 @@ void test_always_on_radio()
 	world.cars.clear();
 }
 
+void test_self_radio_rest()
+{
+	auto radio_loop = reinterpret_cast<void (*)(void *)>(GetProcAddress(GetModuleHandleA(nullptr), "run_radio_loop"));
+	alignas(8) unsigned char stream[0x840] = {50};
+	stream[0x831] = 1;
+	const DWORD start = GetTickCount();
+	radio_loop(stream);
+	CHECK(GetTickCount() - start >= 40); // a rest each time round
+	CHECK(stream[0] == 0 && stream[0x831] == 0); // and the game's own part still ran
+}
+
+void test_helmet()
+{
+	world.helmet = true;
+	frames(1);
+	CHECK(!world.helmet && !world.helmetAllowed);
+	open_at(3);
+	choose(11);
+	CHECK(shows("NO BIKE HELMET") && world.helmetAllowed);
+	world.helmet = true;
+	frames(2);
+	CHECK(world.helmet); // left alone while off
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(!world.helmet);
+	press(VK_F9);
+}
+
+// What the game keeps for a first-person motorbike view, as far as the menu knows.
+struct BikeCameraCopy
+{
+	unsigned char *settings;
+
+	BikeCameraCopy(unsigned char *at, std::uint32_t bike, float pitch) : settings(at)
+	{
+		const auto inGame = reinterpret_cast<UINT64>(GetModuleHandleA(nullptr)) + 0x1000;
+		const std::uint32_t firstPerson = 0xD2103606;
+		VirtualAlloc(at, 4096, MEM_COMMIT, PAGE_READWRITE);
+		std::memcpy(at, &inGame, sizeof inGame);
+		std::memcpy(at + 0x18, &firstPerson, sizeof firstPerson);
+		std::memcpy(at + 0x4C, &bike, sizeof bike);
+		std::memcpy(at + 0x14C, &pitch, sizeof pitch);
+	}
+
+	float pitch() const
+	{
+		float value;
+		std::memcpy(&value, settings + 0x14C, sizeof value);
+		return value;
+	}
+};
+
+struct BikeCameraCopies
+{
+	static constexpr std::uint32_t kBike = 0xAE692AD4;
+	unsigned char *room = static_cast<unsigned char *>(VirtualAlloc(nullptr, 64 << 20, MEM_RESERVE, PAGE_READWRITE));
+	BikeCameraCopy bike{room, kBike, -10}, car{room + 8192, 0, -10}, farAway{room + (40 << 20), kBike, -6};
+};
+
+void test_bike_view(const BikeCameraCopies &cameras)
+{
+	for (int i = 0; i < 2000 && cameras.farAway.pitch() != 6; i++) // found half a minute after the rest
+	{
+		frames(1);
+		Sleep(20);
+	}
+	CHECK(cameras.bike.pitch() == 2 && cameras.farAway.pitch() == 6);
+	open_at(3);
+	down(12);
+	CHECK(shows("BIKE VIEW ANGLE") && shows("< 12 >"));
+	save_drawing("vehicle");
+	press(VK_NUMPAD6);
+	frames(1);
+	CHECK(shows("< 13 >") && cameras.bike.pitch() == 3 && cameras.farAway.pitch() == 7);
+	for (int i = 0; i < 40; i++) press(VK_NUMPAD6);
+	CHECK(shows("< 45 >") && cameras.bike.pitch() == 35);
+	press(VK_NUMPAD5); // around to 0
+	frames(1);
+	CHECK(shows("< 0 >") && cameras.bike.pitch() == -10);
+	press(VK_NUMPAD6);
+	frames(1);
+	CHECK(cameras.bike.pitch() == -9);
+	open_at(7); // all cheats off
+	frames(1);
+	CHECK(cameras.bike.pitch() == -10 && cameras.farAway.pitch() == -6);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(cameras.bike.pitch() == -9);
+	CHECK(cameras.car.pitch() == -10);
+	press(VK_F9);
+}
+
 void test_saved_switches(bool secondRun)
 {
 	char path[MAX_PATH];
@@ -985,6 +1077,8 @@ void test_saved_switches(bool secondRun)
 	if (!secondRun) CHECK(GetPrivateProfileIntA("Switches", "StartInDriversSeat", 1, path) == 0);
 	if (secondRun)
 	{
+		open_at(3);
+		CHECK(shows("< 1 >"));
 		open_at(2);
 		CHECK(shows("< SKY BLUE >"));
 		open_at(0);
@@ -1008,6 +1102,7 @@ extern "C" int run_tests()
 	auto advert_code = reinterpret_cast<unsigned char *(*)()>(GetProcAddress(GetModuleHandleA(nullptr), "advert_code"));
 	unsigned char *advertCode = advert_code();
 	advertCode[23 + 4096] = 1;
+	const BikeCameraCopies bikeCameras;
 	if (!load_menu())
 	{
 		printf("the menu didn't load\n");
@@ -1042,6 +1137,9 @@ extern "C" int run_tests()
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);
 		test_always_on_radio();
+		test_self_radio_rest();
+		test_helmet();
+		test_bike_view(bikeCameras);
 		test_controller();
 		test_controller_volume();
 	}

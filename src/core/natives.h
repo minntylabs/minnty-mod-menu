@@ -73,6 +73,9 @@ inline Vehicle GET_VEHICLE_PED_IS_TRYING_TO_ENTER(Ped ped) { return detail::call
 inline Ped GET_PED_IN_VEHICLE_SEAT(Vehicle vehicle, int seat) { return detail::call<Ped>(0xBB40DD2270B65366, vehicle, seat, false); }
 inline void SET_PED_INTO_VEHICLE(Ped ped, Vehicle vehicle, int seat) { detail::call<void>(0xF75B0D629E1C063D, ped, vehicle, seat); }
 inline void SET_PED_CONFIG_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0x1913FE4CBF41C463, ped, flag, on); }
+inline void SET_PED_HELMET(Ped ped, bool allowed) { detail::call<void>(0x560A43136EB58105, ped, allowed); }
+inline bool IS_PED_WEARING_HELMET(Ped ped) { return detail::call<bool>(0xF33BDFE19B309B19, ped); }
+inline void REMOVE_PED_HELMET(Ped ped, bool atOnce) { detail::call<void>(0xA7B2458D0AD6DED8, ped, atOnce); }
 inline void SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(Ped ped, int when) { detail::call<void>(0x7A6535691B477C48, ped, when); }
 
 inline void SET_PED_RESET_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0xC1E8A365BF3B29F2, ped, flag, on); } // for one frame

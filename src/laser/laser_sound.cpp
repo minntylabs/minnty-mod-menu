@@ -102,7 +102,7 @@ DWORD WINAPI sound_thread(void *)
 
 static void sound_for(ULONGLONG milliseconds)
 {
-	volume = levels::laserVolume.percent / 100.0f;
+	volume = levels::laserVolume.amount / 100.0f;
 	soundUntil = GetTickCount64() + milliseconds;
 	if (!wake)
 	{

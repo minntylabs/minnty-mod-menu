@@ -26,18 +26,17 @@ Item switch_item(Switch &which)
 	}, &which};
 }
 
-// Left and right change it, and so does choosing it, which starts again after 100%.
-// `changed` is called after each change.
-Item level_item(Level &which, void (*changed)())
+// Left and right change it, and so does choosing it, which starts again after the
+// highest. `changed` is called after each change, if it isn't null.
+Item level_item(Level &which, void (*changed)() = nullptr)
 {
-	constexpr int kStep = 10;
-	auto change_by = [&which, changed](int percent) {
-		change(which, percent);
-		changed();
+	auto change_by = [&which, changed](int amount) {
+		change(which, amount);
+		if (changed) changed();
 	};
-	return {which.label, [&which, change_by] { change_by(which.percent < 100 ? kStep : -100); }, nullptr,
-	        [&which] { return "< " + std::to_string(which.percent) + "% >"; },
-	        [change_by](int direction) { change_by(direction * kStep); }};
+	return {which.label, [&which, change_by] { change_by(which.amount < which.highest ? which.step : -which.highest); }, nullptr,
+	        [&which] { return "< " + std::to_string(which.amount) + which.unit + " >"; },
+	        [&which, change_by](int direction) { change_by(direction * which.step); }};
 }
 
 // Left and right go through the choices, and so does choosing it.
@@ -90,6 +89,8 @@ Page vehicle_page(Menu &menu)
 		switch_item(switches::laser),
 		choice_item(choices::laserColour),
 		level_item(levels::laserVolume, sample_laser_sound),
+		switch_item(switches::noHelmet),
+		level_item(levels::bikeView),
 	}};
 }
 

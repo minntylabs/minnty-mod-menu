@@ -41,7 +41,7 @@ On the keyboard:
 | Number pad 9 | in a list of vehicles, preview the highlighted one |
 | Backspace, number pad 0 or 4 | back; does nothing in the main menu |
 
-On a colour, a volume or the radio station, left and right change it instead.
+On a colour, a volume, an angle or the radio station, left and right change it instead.
 
 ## What is in it
 
@@ -72,6 +72,8 @@ On a colour, a volume or the radio station, left and right change it instead.
 | | LASER (HOLD D-PAD RIGHT) | Beams from the headlights that blow up any vehicle they touch, set fire to people, throw both backwards, and set fire to trees, bushes and wood. They are aimed at the nearest vehicle ahead when fired, and then only turn with the player's vehicle until the button is let go. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
 | | LASER COLOUR | Orange, red, yellow, green, sky blue, blue, purple, pink or white. D-pad left and right, or number pad 4 and 6, change it |
 | | LASER VOLUME | D-pad left and right, or number pad 4 and 6, change it |
+| | NO BIKE HELMET | The player never wears a helmet on a motorbike |
+| | BIKE VIEW ANGLE | How many degrees higher than normal the first-person view on motorbikes looks, up to 45; 0 is the game's own. D-pad left and right, or number pad 4 and 6, change it |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
@@ -128,6 +130,11 @@ Worth knowing:
 - The game brings adverts back to Self Radio when songs fail to start, and no script
   function stops that, so `adverts.cpp` changes one byte of the game's code in memory.
   A game update could move that code: then it changes nothing, and says so.
+- While Self Radio plays, the game keeps a whole processor core busy for nothing.
+  `self_radio_rest.cpp` adds a short rest to that code in memory, whatever is switched on
+  or off. If a game update moves the code, it changes nothing.
+- The motorbike views are changed in memory too, by `bike_cameras.cpp`, which searches for
+  them for some seconds after the game starts.
 - The laser's sound is made by `laser_synth.cpp` and played through Windows, not by the
   game, so the game's own volume settings don't affect it. LASER VOLUME does, and so
   does Start with D-pad up or down.

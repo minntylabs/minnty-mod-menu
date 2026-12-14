@@ -13,7 +13,7 @@ Switch *const all[] = {
 	&switches::laserGun, &switches::levitatingGun,
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,
-	&switches::extraChaos, &switches::laser,
+	&switches::extraChaos, &switches::laser, &switches::noHelmet,
 	&switches::selfRadioFirst, &switches::skipAdverts, &switches::alwaysOnRadio, &switches::autoCamera,
 };
 

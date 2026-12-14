@@ -13,15 +13,18 @@
 #include "menu/pages.h"
 #include "player/fall_protection.h"
 #include "player/foot_radio.h"
+#include "player/helmet.h"
 #include "player/player.h"
 #include "player/super_jump.h"
 #include "player/super_run.h"
 #include "player/weapons.h"
 #include "vehicle/adverts.h"
 #include "vehicle/auto_camera.h"
+#include "vehicle/bike_view.h"
 #include "vehicle/driving.h"
 #include "vehicle/protection.h"
 #include "vehicle/radio.h"
+#include "vehicle/self_radio_rest.h"
 #include "vehicle/showroom.h"
 #include "vehicle/spawner.h"
 #include "world/clock.h"
@@ -36,6 +39,7 @@ static void run()
 	load_choices();
 	load_preset_rides();
 	start_controller();
+	let_self_radio_rest();
 	Menu menu([&menu] { return main_page(menu); });
 	for (;;)
 	{
@@ -53,6 +57,7 @@ static void run()
 		update_fall_protection();
 		update_weapons();
 		update_protection();
+		update_helmet();
 		update_throwing();
 		if (playing)
 		{
@@ -64,6 +69,7 @@ static void run()
 		update_radio();
 		update_foot_radio();
 		update_auto_camera();
+		update_bike_view();
 		update_clock();
 		update_weather();
 		update_message();

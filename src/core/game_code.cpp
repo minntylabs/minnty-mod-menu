@@ -1,10 +1,13 @@
 #include "core/game_code.h"
 
+#include <cstring>
+
 #include <windows.h>
 
 namespace {
 
 constexpr DWORD kExecutable = PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
+constexpr int kCallLength = 5; // E8, then how far away the target is from the next instruction
 
 bool matches(const uint8_t *code, const std::vector<int> &pattern)
 {
@@ -45,5 +48,39 @@ bool change_game_code(uint8_t *at, uint8_t value)
 	*static_cast<volatile uint8_t *>(at) = value;
 	VirtualProtect(at, 1, protection, &protection);
 	FlushInstructionCache(GetCurrentProcess(), at, 1);
+	return true;
+}
+
+uint8_t *add_code_near(const uint8_t *nearby, const std::vector<uint8_t> &code)
+{
+	constexpr uintptr_t kStep = 0x10000, kReach = 0x7FF00000; // just under 2 GB
+	const uintptr_t middle = reinterpret_cast<uintptr_t>(nearby) & ~(kStep - 1);
+	for (uintptr_t away = kStep; away < kReach; away += kStep)
+		for (uintptr_t address : {middle + away, middle - away})
+		{
+			void *room = VirtualAlloc(reinterpret_cast<void *>(address), code.size(), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+			if (!room) continue;
+			std::memcpy(room, code.data(), code.size());
+			FlushInstructionCache(GetCurrentProcess(), room, code.size());
+			return static_cast<uint8_t *>(room);
+		}
+	return nullptr;
+}
+
+uint8_t *called_by(const uint8_t *call)
+{
+	int32_t distance;
+	std::memcpy(&distance, call + 1, sizeof distance);
+	return const_cast<uint8_t *>(call) + kCallLength + distance;
+}
+
+bool redirect_call(uint8_t *call, const uint8_t *target)
+{
+	const auto distance = static_cast<LONG>(target - (call + kCallLength));
+	DWORD protection;
+	if (!VirtualProtect(call + 1, sizeof distance, PAGE_EXECUTE_READWRITE, &protection)) return false;
+	InterlockedExchange(reinterpret_cast<volatile LONG *>(call + 1), distance); // all at once
+	VirtualProtect(call + 1, sizeof distance, protection, &protection);
+	FlushInstructionCache(GetCurrentProcess(), call, kCallLength);
 	return true;
 }

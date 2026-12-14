@@ -30,6 +30,7 @@ inline Switch boost = {"BOOST WITH A", "Boost", true};
 inline Switch knockAside = {"KNOCK ASIDE", "KnockAside", true};
 inline Switch extraChaos = {"EXTRA CHAOS", "ExtraChaos", false};
 inline Switch laser = {"LASER (HOLD D-PAD RIGHT)", "Laser", true};
+inline Switch noHelmet = {"NO BIKE HELMET", "NoBikeHelmet", true};
 
 inline Switch selfRadioFirst = {"SELF RADIO FIRST", "SelfRadioFirst", true};
 inline Switch skipAdverts = {"SKIP ADVERTS", "SkipAdverts", true};
