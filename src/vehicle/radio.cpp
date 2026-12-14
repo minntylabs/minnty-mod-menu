@@ -39,11 +39,6 @@ bool on_self_radio()
 	return is_self_radio(native::GET_PLAYER_RADIO_STATION_NAME());
 }
 
-bool vehicle_has_radio()
-{
-	return native::DOES_PLAYER_VEH_HAVE_RADIO();
-}
-
 Vehicle current_vehicle()
 {
 	Ped ped = native::PLAYER_PED_ID();
@@ -98,7 +93,7 @@ void update_default_station()
 		tuning.pending = false;
 		return;
 	}
-	if (!vehicle_has_radio() || native::IS_RADIO_RETUNING()) return;
+	if (!native::DOES_PLAYER_VEH_HAVE_RADIO() || native::IS_RADIO_RETUNING()) return;
 
 	bool tuned = on_self_radio();
 	if (!tuned) native::SET_RADIO_TO_STATION_NAME(kSelfRadio);
@@ -107,6 +102,22 @@ void update_default_station()
 }
 
 } // namespace
+
+bool own_radio_in_vehicle()
+{
+	return native::IS_PED_IN_ANY_VEHICLE(native::PLAYER_PED_ID(), false) && native::DOES_PLAYER_VEH_HAVE_RADIO();
+}
+
+std::string current_station()
+{
+	const char *name = native::GET_PLAYER_RADIO_STATION_NAME();
+	return name && std::string(name) != "OFF" ? name : "";
+}
+
+void leave_vehicle_radio_alone()
+{
+	tuning.pending = false;
+}
 
 // The game lists only the stations that can be chosen at the moment.
 bool self_radio_available()

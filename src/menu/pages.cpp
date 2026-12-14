@@ -6,6 +6,7 @@
 #include "laser/laser_sound.h"
 #include "menu/message.h"
 #include "player/player.h"
+#include "player/radio_station.h"
 #include "player/weapons.h"
 #include "vehicle/radio.h"
 #include "vehicle/spawner.h"
@@ -136,6 +137,8 @@ Page misc_page()
 		switch_item(switches::selfRadioFirst),
 		switch_item(switches::skipAdverts),
 		switch_item(switches::alwaysOnRadio),
+		{"STATION", [] { change_radio_station(1); }, nullptr,
+		 [] { return "< " + radio_station_name() + " >"; }, change_radio_station},
 		switch_item(switches::autoCamera),
 	}};
 }

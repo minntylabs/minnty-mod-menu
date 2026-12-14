@@ -1,5 +1,7 @@
 #include "vehicle/vehicle_list.h"
 
+#include "core/game_text.h"
+
 #include <algorithm>
 #include <map>
 
@@ -33,13 +35,7 @@ std::string upper(std::string text)
 
 std::string name_in_game(const KnownVehicle &vehicle)
 {
-	const char *label = native::GET_DISPLAY_NAME_FROM_VEHICLE_MODEL(vehicle.model);
-	if (label && native::DOES_TEXT_LABEL_EXIST(label))
-	{
-		const char *name = native::GET_FILENAME_FOR_AUDIO_CONVERSATION(label);
-		if (name && *name && std::string(name) != "NULL") return name;
-	}
-	return vehicle.code;
+	return game_text(native::GET_DISPLAY_NAME_FROM_VEHICLE_MODEL(vehicle.model), vehicle.code);
 }
 
 std::vector<ListedVehicle> listed(const std::vector<const KnownVehicle *> &group)

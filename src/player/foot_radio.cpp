@@ -6,8 +6,6 @@
 #include "core/switches.h"
 #include "vehicle/radio.h"
 
-#include <string>
-
 namespace {
 
 constexpr DWORD kCheckEvery = 500; // ms, as it can take a moment to tune
@@ -18,18 +16,6 @@ bool tuned = false; // since it started. After that the station is left alone
 int tries = 0;
 DWORD nextCheck = 0;
 std::string station; // the last one heard, to carry on with
-
-bool own_radio_in_vehicle()
-{
-	return native::IS_PED_IN_ANY_VEHICLE(native::PLAYER_PED_ID(), false) && native::DOES_PLAYER_VEH_HAVE_RADIO();
-}
-
-// Empty if the radio is off
-std::string current_station()
-{
-	const char *name = native::GET_PLAYER_RADIO_STATION_NAME();
-	return name && std::string(name) != "OFF" ? name : "";
-}
 
 void play(bool on)
 {
@@ -57,6 +43,19 @@ void tune()
 }
 
 } // namespace
+
+bool foot_radio_playing()
+{
+	return playing;
+}
+
+void set_foot_station(const std::string &name)
+{
+	station = name;
+	tuned = false;
+	tries = 0;
+	nextCheck = 0;
+}
 
 void update_foot_radio()
 {

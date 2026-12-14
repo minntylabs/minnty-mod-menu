@@ -72,6 +72,7 @@ On the keyboard:
 | | SELF RADIO FIRST | Every vehicle starts on Self Radio |
 | | SKIP ADVERTS | Keeps adverts off Self Radio, when the game's Self Radio setting is Sequential or Random |
 | | ALWAYS-ON RADIO | The radio also plays on foot, and in vehicles without one. It carries on with the station last heard in a vehicle, or Self Radio if there is none. Silent in cutscenes. Off at first |
+| | STATION | The radio station, in a vehicle or with ALWAYS-ON RADIO on foot. D-pad left and right, or number pad 4 and 6, change it |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
 Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump

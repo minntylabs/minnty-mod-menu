@@ -770,9 +770,38 @@ void test_always_on_radio()
 	frames(1);
 	CHECK(!world.phoneRadio);
 	world.cutscene = false;
+	wait();
+
+	open_at(6);
+	down(4);
+	CHECK(shows("STATION") && shows("< RADIO_02_POP >"));
+	press(VK_NUMPAD6);
+	frames(1);
+	CHECK(shows("< RADIO_03_HIPHOP_NEW >"));
+	wait();
+	CHECK(world.station == "RADIO_03_HIPHOP_NEW");
+	press(VK_NUMPAD4);
+	press(VK_NUMPAD4); // around to the last
+	wait();
+	CHECK(world.station == "RADIO_19_USER" && shows("< RADIO_19_USER >"));
+	save_drawing("misc");
+	world.inVehicle = 7; // SELF RADIO FIRST would go on tuning for a while
+	frames(1);
+	press(VK_NUMPAD5);
+	CHECK(world.station == "RADIO_02_POP");
+	Sleep(1100);
+	frames(1);
+	CHECK(world.station == "RADIO_02_POP");
+	world.inVehicle = 0;
+	wait();
+	CHECK(world.phoneRadio && world.station == "RADIO_02_POP");
 
 	open_at(6);
 	choose(3);
+	press(VK_NUMPAD2);
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("turn on ALWAYS-ON RADIO first"));
 	press(VK_F9);
 	frames(1);
 	CHECK(!world.phoneRadio);
