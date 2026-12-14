@@ -531,6 +531,100 @@ void test_super_jump()
 	world.cars.clear();
 }
 
+void test_super_jump_dive_and_parachute()
+{
+	constexpr UINT64 kParachute = 0xFBAB5776, kClearTasks = 0xAAA34F8A7CB32098, kPlayAnimation = 0xEA47FE3719165B94;
+	world.cars.clear();
+	world.inVehicle = 0;
+	Vec &velocity = world.cars[kPlayerPed].velocity;
+	auto tap = [](bool &button) {
+		button = true;
+		frames(1);
+		button = false;
+	};
+	world.weapons[kParachute] = 1;
+	open_at(1);
+	choose(3);
+	press(VK_F9);
+	frames(1);
+	CHECK(world.weapons.count(kParachute));
+	world.stickAhead = 1;
+	tap(world.jumpButton);
+	world.airborne = true;
+	frames(30);
+	CHECK(velocity.y > 10 && velocity.z > 0);
+	Sleep(2100); // past the next check for missing weapons
+	frames(2);
+	CHECK(!world.weapons.count(kParachute));
+	world.skydiving = true; // all the same
+	frames(1);
+	CHECK(calls[kClearTasks].size() == 1 && calls[kPlayAnimation].size() == 1);
+	world.skydiving = false;
+
+	tap(world.diveButton); // while still rising
+	CHECK(velocity.x == 0 && velocity.y == 0 && velocity.z == -60);
+	frames(30);
+	CHECK(velocity.y == 0 && velocity.z == -60); // after letting go
+	tap(world.jumpButton);
+	CHECK(velocity.z > 23); // a jump ends it
+	tap(world.diveButton); // just after taking off
+	CHECK(velocity.z == -60);
+	world.airborne = false;
+	frames(1);
+	CHECK(speed(velocity) < 0.01f && world.weapons.count(kParachute));
+	world.stickAhead = 0;
+	frames(1);
+	tap(world.diveButton);
+	CHECK(speed(velocity) < 0.01f); // nothing on the ground
+
+	tap(world.jumpButton);
+	CHECK(!world.weapons.count(kParachute));
+	world.cars[7] = {1, {}, {}};
+	world.inVehicle = 7; // given up
+	frames(1);
+	CHECK(world.weapons.count(kParachute));
+	world.inVehicle = 0;
+	open_at(1);
+	choose(3); // off again
+	press(VK_F9);
+	Sleep(550);
+	frames(1);
+	world.cars.clear();
+}
+
+void test_super_run()
+{
+	constexpr UINT64 kMoveRate = 0x085BF80FA50A39D1, kLegs = 0x6DB47AA77FD94E09, kCanGoLimp = 0xB128377056A54E2A;
+	world.inVehicle = 0;
+	world.sprinting = true;
+	frames(1);
+	CHECK(calls[kMoveRate].empty()); // starts off
+	open_at(1);
+	choose(4);
+	CHECK(shows("SUPER RUN (A)"));
+	press(VK_F9);
+	frames(1);
+	CHECK(calls[kMoveRate].size() == 1 && as_float(calls[kMoveRate][0][1]) == 3.5f);
+	CHECK(calls[kCanGoLimp].size() == 1 && !(calls[kCanGoLimp][0][1] & 1));
+	world.sprinting = false;
+	world.airborne = true; // off an edge
+	frames(1);
+	CHECK(calls[kMoveRate].empty() && as_float(calls[kLegs][0][1]) == 1);
+	for (int i = 0; i < 3; i++)
+	{
+		Sleep(250);
+		frames(1);
+		CHECK(calls[kCanGoLimp].size() == 1 && !(calls[kCanGoLimp][0][1] & 1)); // still falling
+	}
+	world.airborne = false;
+	Sleep(550);
+	frames(1);
+	CHECK(calls[kCanGoLimp].size() == 1 && (calls[kCanGoLimp][0][1] & 1));
+	open_at(1);
+	choose(4); // off again
+	press(VK_F9);
+}
+
 void test_equipping()
 {
 	world.inVehicle = 0;
@@ -746,6 +840,8 @@ extern "C" int run_tests()
 		test_laser_gun();
 		test_levitating_gun();
 		test_super_jump();
+		test_super_jump_dive_and_parachute();
+		test_super_run();
 		test_equipping();
 		test_laser_volume();
 		test_laser_sound();

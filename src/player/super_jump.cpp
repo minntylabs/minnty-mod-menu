@@ -5,8 +5,9 @@
 #include "core/settings.h"
 #include "core/switches.h"
 #include "core/vectors.h"
-#include "core/while_on.h"
+#include "player/fall_protection.h"
 #include "player/jump_pose.h"
+#include "player/parachute.h"
 
 #include <algorithm>
 #include <initializer_list>
@@ -15,6 +16,8 @@ namespace {
 
 constexpr int kPlayerControls = 0;
 constexpr int kJump = 22;                          // X, or the space bar
+constexpr int kReload = 45, kDuck = 36;            // B, and left Ctrl, for coming down
+constexpr int kPunch = 140, kPunchToo = 263;       // B as well, or R
 constexpr int kMoveSideways = 30, kMoveAhead = 31; // the left stick, or A and D, and W and S
 
 constexpr float kGravity = 9.8f;       // metres a second, each second
@@ -42,30 +45,11 @@ struct Jump
 	bool going = false;
 	Vector3 travel = {}; // level with the ground, in metres a second
 	float rise = 0.0f;   // the same, upwards
+	bool diving = false; // straight down, until landing or another jump
 	DWORD startedAt = 0, lastMoved = 0;
 } jump;
 
 DWORD heldUntil = 0; // after landing
-
-// Without this the game makes anyone who falls far go limp, and then die.
-struct Protection
-{
-	Ped person = 0;
-	DWORD until = 0;
-	WhileOn applied;
-
-	void update(Ped player)
-	{
-		if (!person) person = player;
-		const bool on = person == player && GetTickCount() < until;
-		applied.update(on, [this](bool apply) {
-			if (!native::DOES_ENTITY_EXIST(person)) return;
-			native::SET_PED_CAN_RAGDOLL(person, !apply);
-			native::SET_ENTITY_PROOFS(person, false, false, false, apply, false, false, false, false);
-		});
-		if (!on) person = 0;
-	}
-} protection;
 
 bool on_foot(Ped player)
 {
@@ -95,6 +79,13 @@ bool jump_pressed()
 	const bool pressed = held && !wasHeld;
 	wasHeld = held;
 	return pressed;
+}
+
+// Ducking is also on the left stick, and reloading on R, so each is only for one.
+bool dive_pressed()
+{
+	for (int control : {kReload, kDuck, kPunch, kPunchToo}) native::DISABLE_CONTROL_ACTION(kPlayerControls, control, true);
+	return native::IS_DISABLED_CONTROL_JUST_PRESSED(kPlayerControls, native::IS_USING_KEYBOARD_AND_MOUSE() ? kDuck : kReload);
 }
 
 void block_walking()
@@ -130,10 +121,27 @@ void start_jump(Ped player)
 		jump.travel = level(native::GET_ENTITY_VELOCITY(player));
 		if (native::IS_PED_RAGDOLL(player)) native::CLEAR_PED_TASKS_IMMEDIATELY(player);
 	}
+	put_parachute_away(player);
 	jump.going = true;
+	jump.diving = false;
 	jump.rise = std::sqrt(2.0f * kGravity * super_jump_height());
 	jump.startedAt = jump.lastMoved = GetTickCount();
 	heldUntil = 0;
+}
+
+void start_dive()
+{
+	jump.diving = true;
+	jump.lastMoved = GetTickCount();
+}
+
+// In case the game has started it all the same, such as with a reserve parachute
+// or when jumping out of a skydive
+void stop_skydiving(Ped player)
+{
+	if (!native::IS_PED_IN_PARACHUTE_FREE_FALL(player)) return;
+	native::CLEAR_PED_TASKS_IMMEDIATELY(player);
+	drop_jump_pose(player); // so that it is taken up again at once
 }
 
 // From the feet. Only looks as far as is needed to land this frame or the next.
@@ -149,6 +157,12 @@ float height_above_ground(Ped player, float seconds)
 void steer(Ped player, float seconds)
 {
 	const Vector3 stick = stick_direction();
+	if (jump.diving)
+	{
+		jump.travel = make_vector(0.0f, 0.0f, 0.0f);
+		jump.rise = -kFastestFall;
+		return;
+	}
 	if (length(stick) == 0.0f) return;
 	// Speed from before the jump is kept, even if it is over the limit.
 	const float fastest = std::max(super_jump_speed(), length(jump.travel));
@@ -162,7 +176,7 @@ bool fly(Ped player)
 {
 	const DWORD now = GetTickCount();
 	const float seconds = std::clamp(native::GET_FRAME_TIME(), 0.001f, kLongestFrame);
-	if (now - jump.startedAt < kRiseHeldFor)
+	if (!jump.diving && now - jump.startedAt < kRiseHeldFor)
 		steer(player, seconds);
 	else
 	{
@@ -185,6 +199,7 @@ bool fly(Ped player)
 	}
 	set_velocity(player, make_vector(jump.travel.x, jump.travel.y, jump.rise));
 	jump.rise = std::max(jump.rise - kGravity * seconds, -kFastestFall);
+	stop_skydiving(player);
 	hold_jump_pose(player);
 	return false;
 }
@@ -193,6 +208,7 @@ void land(Ped player)
 {
 	jump = Jump();
 	drop_jump_pose(player);
+	give_parachute_back();
 	if (native::IS_ENTITY_IN_WATER(player)) return;
 	set_velocity(player, make_vector(0.0f, 0.0f, 0.0f));
 	native::CLEAR_PED_TASKS_IMMEDIATELY(player); // or the game has them stumble or roll
@@ -208,6 +224,7 @@ void stay_put(Ped player)
 void give_up(Ped player)
 {
 	if (jump.going) drop_jump_pose(player);
+	give_parachute_back();
 	jump = Jump();
 	heldUntil = 0;
 }
@@ -228,7 +245,8 @@ void update_jump(Ped player)
 	if (jump_pressed() && switches::superJump.on) start_jump(player);
 	if (jump.going)
 	{
-		protection.until = GetTickCount() + kSafeAfterLanding;
+		if (dive_pressed()) start_dive();
+		protect_from_falls(kSafeAfterLanding);
 		if (fly(player)) land(player);
 	}
 	if (GetTickCount() < heldUntil) stay_put(player);
@@ -238,7 +256,10 @@ void update_jump(Ped player)
 
 void update_super_jump()
 {
-	const Ped player = native::PLAYER_PED_ID();
-	update_jump(player);
-	protection.update(player);
+	update_jump(native::PLAYER_PED_ID());
+}
+
+bool super_jumping()
+{
+	return jump.going;
 }

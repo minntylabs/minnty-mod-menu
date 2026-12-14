@@ -2,6 +2,8 @@
 
 #include "core/natives.h"
 #include "core/switches.h"
+#include "player/parachute.h"
+#include "player/super_jump.h"
 
 namespace {
 
@@ -25,8 +27,11 @@ void give(bool onlyMissing)
 {
 	Ped ped = native::PLAYER_PED_ID();
 	for (const Weapon &weapon : kWeapons)
+	{
+		if (weapon.model == kParachute && super_jumping()) continue; // given back on landing
 		if (native::IS_WEAPON_VALID(weapon.model) && !(onlyMissing && native::HAS_PED_GOT_WEAPON(ped, weapon.model)))
 			native::GIVE_WEAPON_TO_PED(ped, weapon.model, kAmmo, false, false);
+	}
 }
 
 } // namespace

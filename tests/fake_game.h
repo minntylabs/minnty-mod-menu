@@ -37,8 +37,8 @@ struct World
 {
 	int inVehicle = 0;
 	int stars = 0;
-	bool airborne = false;
-	bool jumpButton = false, boostButton = false, laserButton = false;
+	bool airborne = false, skydiving = false, sprinting = false;
+	bool jumpButton = false, boostButton = false, laserButton = false, diveButton = false;
 	int inLaser = 0; // the vehicle that a straight line meets, if any
 	UINT64 materialInLaser = 0; // or else a part of the map made of this
 	int fires = 0;

@@ -7,7 +7,8 @@ namespace {
 constexpr char kSection[] = "Switches";
 
 Switch *const all[] = {
-	&switches::playerInvincible, &switches::neverWanted, &switches::superJump, &switches::allWeapons,
+	&switches::playerInvincible, &switches::neverWanted, &switches::superJump, &switches::superRun,
+	&switches::allWeapons,
 	&switches::laserGun, &switches::levitatingGun,
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,

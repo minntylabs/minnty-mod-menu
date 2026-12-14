@@ -97,3 +97,8 @@ float super_jump_speed()
 {
 	return read_number("SuperJump", "Speed", 40.0f, 100.0f);
 }
+
+float super_run_speed()
+{
+	return std::max(read_number("SuperRun", "Speed", 3.5f, 10.0f), 1.0f);
+}

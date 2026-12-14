@@ -93,6 +93,9 @@ void answer()
 	case 0x937C71165CF334B3: result[0] = 1; break;                        // IS_WEAPON_VALID
 	case 0x8DECB02F88F428BC: result[0] = world.weapons.count(arguments[1]); break;
 	case 0xBF0FD6E56C964FCB: world.weapons[arguments[1]] = static_cast<int>(arguments[2]); break;
+	case 0x4899CB088EDF59B8: world.weapons.erase(arguments[1]); break;     // REMOVE_WEAPON_FROM_PED
+	case 0x7DCE8BDA0F1C1200: result[0] = world.skydiving; break;          // IS_PED_IN_PARACHUTE_FREE_FALL
+	case 0x57E457CD2C0FC168: result[0] = world.sprinting; break;          // IS_PED_SPRINTING
 	case 0x7239B21A38F536BA: result[0] = 1; break;                        // DOES_ENTITY_EXIST
 	case 0x886E37EC497200B6: result[0] = world.airborne; break;           // IS_ENTITY_IN_AIR
 	case 0x17FFC1B2BA35A494: result[0] = car(1).touching; break;          // IS_ENTITY_TOUCHING_ENTITY
@@ -154,7 +157,7 @@ void answer()
 		break;
 	case 0x6B83617E04503888: result[0] = ++world.fires; break;            // START_SCRIPT_FIRE
 	case 0x8702416E512EC454: result[0] = 1; break;                        // HAS_NAMED_PTFX_ASSET_LOADED
-	case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;          // IS_DISABLED_CONTROL_JUST_PRESSED
+	case 0x91AEF906BCA88877: result[0] = arguments[1] == 45 ? world.diveButton : world.jumpButton; break; // IS_DISABLED_CONTROL_JUST_PRESSED
 	case 0xD031A9162D01088C: result[0] = 1; break;                        // HAS_ANIM_DICT_LOADED
 	case 0x11E65974A982637C: return_float(arguments[1] == 31 ? -world.stickAhead : world.steering); break;
 	case 0x79CFD9827CC979B6: result[0] = static_cast<UINT64>(-1); break;  // GET_PED_PARACHUTE_STATE

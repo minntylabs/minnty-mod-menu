@@ -19,3 +19,4 @@ float laser_aim_angle(); // how far to each side it looks for a vehicle, in degr
 float levitating_strength(); // 1 is normal
 float super_jump_height(); // metres
 float super_jump_speed(); // the most the stick can reach in the air, in metres a second
+float super_run_speed(); // as a multiple of the normal one

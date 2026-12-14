@@ -63,6 +63,8 @@ inline int GET_PLAYER_WANTED_LEVEL(Player player) { return detail::call<int>(0xE
 inline void SET_PLAYER_WANTED_LEVEL(Player player, int stars, bool notInMissions) { detail::call<void>(0x39FF19C64EF7DA5B, player, stars, notInMissions); }
 inline void SET_PLAYER_WANTED_LEVEL_NOW(Player player, bool notInMissions) { detail::call<void>(0xE0A7D1E497FFCD6F, player, notInMissions); }
 inline void CLEAR_PLAYER_WANTED_LEVEL(Player player) { detail::call<void>(0xB302540597885499, player); }
+inline void RESET_PLAYER_STAMINA(Player player) { detail::call<void>(0xA6F312FCCE9C1DFE, player); }
+inline void SET_RUN_SPRINT_MULTIPLIER_FOR_PLAYER(Player player, float multiplier) { detail::call<void>(0x6DB47AA77FD94E09, player, multiplier); }
 
 // People
 inline bool IS_PED_IN_ANY_VEHICLE(Ped ped, bool countGettingIn) { return detail::call<bool>(0x997ABD671D25CA0B, ped, countGettingIn); }
@@ -79,6 +81,9 @@ inline void SET_PED_CAN_RAGDOLL(Ped ped, bool can) { detail::call<void>(0xB12837
 inline bool IS_PED_CLIMBING(Ped ped) { return detail::call<bool>(0x53E8CB4F48BFE623, ped); }
 inline bool IS_PED_VAULTING(Ped ped) { return detail::call<bool>(0x117C70D1F5730B5E, ped); }
 inline int GET_PED_PARACHUTE_STATE(Ped ped) { return detail::call<int>(0x79CFD9827CC979B6, ped); }
+inline bool IS_PED_IN_PARACHUTE_FREE_FALL(Ped ped) { return detail::call<bool>(0x7DCE8BDA0F1C1200, ped); }
+inline bool IS_PED_SPRINTING(Ped ped) { return detail::call<bool>(0x57E457CD2C0FC168, ped); }
+inline void SET_PED_MOVE_RATE_OVERRIDE(Ped ped, float rate) { detail::call<void>(0x085BF80FA50A39D1, ped, rate); } // for one frame
 inline bool IS_PED_RAGDOLL(Ped ped) { return detail::call<bool>(0x47E4E977581C5B55, ped); }
 inline bool IS_PED_SWIMMING(Ped ped) { return detail::call<bool>(0x9DE327631295B4C2, ped); }
 inline void CLEAR_PED_TASKS_IMMEDIATELY(Ped ped) { detail::call<void>(0xAAA34F8A7CB32098, ped); }
@@ -103,6 +108,7 @@ inline bool IS_PED_SHOOTING(Ped ped) { return detail::call<bool>(0x34616828CD07F
 inline bool IS_WEAPON_VALID(Hash weapon) { return detail::call<bool>(0x937C71165CF334B3, weapon); }
 inline bool HAS_PED_GOT_WEAPON(Ped ped, Hash weapon) { return detail::call<bool>(0x8DECB02F88F428BC, ped, weapon, false); }
 inline void GIVE_WEAPON_TO_PED(Ped ped, Hash weapon, int ammo, bool hidden, bool inHand) { detail::call<void>(0xBF0FD6E56C964FCB, ped, weapon, ammo, hidden, inHand); }
+inline void REMOVE_WEAPON_FROM_PED(Ped ped, Hash weapon) { detail::call<void>(0x4899CB088EDF59B8, ped, weapon); }
 // Fires what the weapon does, seen and heard, at its normal speed.
 inline void SHOOT_SINGLE_BULLET_BETWEEN_COORDS(const Vector3 &from, const Vector3 &to, int damage, Hash weapon, Ped owner)
 {
@@ -205,6 +211,7 @@ inline void REMOVE_SCRIPT_FIRE(int fire) { detail::call<void>(0x7FF548385680673F
 inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detail::call<void>(0xFE99B66D079CF6BC, group, control, disable); }
 inline bool IS_DISABLED_CONTROL_PRESSED(int group, int control) { return detail::call<bool>(0xE2587F8CBBD87B1D, group, control); }
 inline bool IS_DISABLED_CONTROL_JUST_PRESSED(int group, int control) { return detail::call<bool>(0x91AEF906BCA88877, group, control); }
+inline bool IS_USING_KEYBOARD_AND_MOUSE() { return detail::call<bool>(0xA571D46727E2B718, 0); }
 inline float GET_DISABLED_CONTROL_NORMAL(int group, int control) { return detail::call<float>(0x11E65974A982637C, group, control); }
 inline void SET_CONTROL_VALUE_NEXT_FRAME(int group, int control, float value) { detail::call<void>(0xE8A25867FBA3B05E, group, control, value); }
 // In degrees: x is up and down, z is around
