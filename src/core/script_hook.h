@@ -15,6 +15,7 @@ inline void (*registerKeyboardHandler)(KeyboardHandler);
 inline void (*unregisterKeyboardHandler)(KeyboardHandler);
 inline void (*wait)(DWORD);
 inline int (*getAllVehicles)(int *handles, int capacity);
+inline int (*getAllPeds)(int *handles, int capacity);
 inline void (*nativeInit)(UINT64);
 inline void (*nativePush)(UINT64);
 inline UINT64 *(*nativeCall)();
@@ -35,6 +36,7 @@ inline bool load() {
         && resolve(dll, unregisterKeyboardHandler, "?keyboardHandlerUnregister@@YAXP6AXKGEHHHH@Z@Z")
         && resolve(dll, wait, "?scriptWait@@YAXK@Z")
         && resolve(dll, getAllVehicles, "?worldGetAllVehicles@@YAHPEAHH@Z")
+        && resolve(dll, getAllPeds, "?worldGetAllPeds@@YAHPEAHH@Z")
         && resolve(dll, nativeInit, "?nativeInit@@YAX_K@Z")
         && resolve(dll, nativePush, "?nativePush64@@YAX_K@Z")
         && resolve(dll, nativeCall, "?nativeCall@@YAPEA_KXZ");

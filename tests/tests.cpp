@@ -383,6 +383,18 @@ void test_laser_gun()
 	world.inLaser = 22;
 	frames(1);
 	CHECK(last_line_end().y > 1000 && world.cars[22].dead);
+	CHECK(world.cars[22].velocity.y > 15 && world.cars[22].velocity.z > 3); // thrown back too
+	world.cars.clear();
+	world.inLaser = 0; // the game's own test misses these
+	world.cars[23] = {1, {0, 60, 0}, {}};
+	world.cars[24] = {1, {0, 90, 0}, {}}; // behind it
+	world.cars[25] = {1, {8, 40, 0}, {}}; // to the side
+	frames(1);
+	CHECK(world.cars[23].dead && !world.cars[24].dead && !world.cars[25].dead);
+	world.cars[26] = {1, {0, 50, 0}, {}};
+	world.cars[26].person = true;
+	frames(1);
+	CHECK(calls[kEntityFire].size() == 1);
 	CHECK(calls[kTriangle].size() < 1000);
 	world.trigger = world.aiming = false;
 	frames(1);
@@ -456,7 +468,7 @@ void test_levitating_gun()
 
 void test_super_jump()
 {
-	constexpr UINT64 kCanGoLimp = 0xB128377056A54E2A;
+	constexpr UINT64 kCanGoLimp = 0xB128377056A54E2A, kPlayAnimation = 0xEA47FE3719165B94, kClearTasks = 0xAAA34F8A7CB32098;
 	world.cars.clear();
 	world.inVehicle = 0;
 	Vec &velocity = world.cars[kPlayerPed].velocity;
@@ -475,12 +487,11 @@ void test_super_jump()
 	save_drawing("player");
 	press(VK_F9);
 
-	tap();
-	CHECK(speed(velocity) == 0); // until the feet leave the ground
-	world.airborne = true;
-	frames(1);
+	tap(); // from the ground, without waiting for the game's own jump
 	CHECK(std::fabs(velocity.z - 24.2f) < 0.5f); // 30 m high
+	CHECK(calls[kPlayAnimation].size() == 1);
 	CHECK(calls[kCanGoLimp].size() == 1 && !(calls[kCanGoLimp][0][1] & 1));
+	world.airborne = true;
 	world.stickAhead = 1;
 	frames(30);
 	CHECK(std::fabs(velocity.y - 15) < 0.5f && std::fabs(velocity.x) < 0.1f);
@@ -492,13 +503,22 @@ void test_super_jump()
 	CHECK(velocity.x > 5 && speed({velocity.x, velocity.y, 0}) < 40.5f);
 	world.steering = 0;
 	Sleep(200);
-	velocity.z = -20;
-	frames(1);
-	CHECK(velocity.z == -20); // falling is left to the game
+	const float rising = velocity.z;
+	frames(60);
+	CHECK(std::fabs(rising - velocity.z - 9.8f) < 0.1f); // gravity, for a second
 	tap();
 	CHECK(velocity.z > 23 && velocity.y > 20); // another, in the air
-
+	Sleep(200);
+	frames(180); // until falling
+	CHECK(velocity.z < -4 && calls[kClearTasks].empty());
 	world.airborne = false;
+	frames(1);
+	CHECK(speed(velocity) < 0.01f && calls[kClearTasks].size() == 1); // stops dead
+	tap();
+	CHECK(velocity.z > 23); // again, at once
+	Sleep(200);
+	frames(180);
+	CHECK(speed(velocity) < 0.01f);
 	Sleep(550);
 	frames(1);
 	CHECK(calls[kCanGoLimp].size() == 1 && (calls[kCanGoLimp][0][1] & 1)); // as before

@@ -47,7 +47,7 @@ On the keyboard:
 | PLAYER | INVINCIBLE | |
 | | NEVER WANTED | The police never come after the player. Off at first, and best left off in missions about the police |
 | | LOSE A WANTED STAR | One star fewer |
-| | SUPER JUMP (X) | On foot, the jump button jumps very high. Works in the air too, and until landing the left stick steers and speeds up. Falling from such a jump does no harm. Off at first |
+| | SUPER JUMP (X) | On foot, the jump button jumps very high, instead of the normal jump or climbing over things. Works in the air too, and again as soon as the player lands. Until landing the left stick steers and speeds up. Falling from such a jump does no harm. Off at first |
 | WEAPON | ALWAYS HAVE ALL | Every two seconds, replaces any that are missing |
 | | GIVE ALL NOW | Also fills up the ones the player has |
 | | HELLBRINGER: LASER | The Unholy Hellbringer, a ray gun, fires the laser wherever the crosshair points, for as long as the trigger is held. Only on foot |
@@ -62,7 +62,7 @@ On the keyboard:
 | | BOOST WITH A | Holding it goes well beyond the normal top speed |
 | | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
 | | EXTRA CHAOS | Like KNOCK ASIDE, whether that is on or not, but they are thrown much harder and the player loses hardly any speed. Off at first |
-| | LASER (HOLD D-PAD RIGHT) | Beams from the headlights that blow up any vehicle they touch, set fire to people and knock them back, and set fire to trees, bushes and wood. They are aimed at the nearest vehicle ahead when fired, and then only turn with the player's vehicle until the button is let go. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER (HOLD D-PAD RIGHT) | Beams from the headlights that blow up any vehicle they touch, set fire to people, throw both backwards, and set fire to trees, bushes and wood. They are aimed at the nearest vehicle ahead when fired, and then only turn with the player's vehicle until the button is let go. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
 | | LASER COLOUR | Orange, red, yellow, green, sky blue, blue, purple, pink or white. D-pad left and right, or number pad 4 and 6, change it |
 | | LASER VOLUME | D-pad left and right, or number pad 4 and 6, change it |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |

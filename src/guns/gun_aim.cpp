@@ -2,6 +2,7 @@
 
 #include "core/camera.h"
 #include "core/vectors.h"
+#include "world/line_of_fire.h"
 
 #include <algorithm>
 
@@ -11,7 +12,7 @@ Obstacle under_crosshair(Ped player, float range, int kinds, Entity ignored)
 	// Level with the player, so as to miss anything between them and the camera
 	const float toPlayer = std::max(dot(native::GET_ENTITY_COORDS(player, false) - camera, forward), 0.0f);
 	const Vector3 from = camera + forward * toPlayer, to = from + forward * range;
-	Obstacle found = first_in_way(from, to, kinds, ignored);
+	Obstacle found = first_shot(from, to, kinds, ignored);
 	if (!found.found) found.where = to;
 	return found;
 }

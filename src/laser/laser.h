@@ -1,4 +1,4 @@
-// A laser beam and what it does: blows up vehicles, burns people and knocks them
+// A laser beam and what it does: blows up vehicles, burns people, throws both
 // back, and sets trees and wood on fire. What fires it decides where from and where to.
 #pragma once
 

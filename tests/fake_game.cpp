@@ -19,6 +19,7 @@ void *testFiber, *scriptFiber;
 UINT64 identifier;
 Arguments arguments;
 UINT64 result[3];
+bool lineGoesDown; // the last straight line, as when looking for the ground
 
 // What SET_TEXT_... has set up
 std::string style, pendingText;
@@ -119,7 +120,7 @@ void answer()
 	case 0xAC09CA973C564252: result[0] = strcmp(text_argument(0), "SHARED") == 0; break;
 	case 0x7B5280EBA9840C72: return_text("Shared Name"); break;
 	case 0x7F6DB52EEFC96DF8: result[0] = 1; break;                        // IS_THIS_MODEL_A_CAR
-	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : arguments[1] == 24 ? world.trigger : world.boostButton; break;
+	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : arguments[1] == 24 ? world.trigger : arguments[1] == 22 ? world.jumpButton : world.boostButton; break;
 	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])) && !car().person; break; // IS_ENTITY_A_VEHICLE
 	case 0x524AC5ECEA15343E: result[0] = arguments[0] == kPlayerPed || (world.cars.count(static_cast<int>(arguments[0])) && car().person); break; // IS_ENTITY_A_PED
 	case 0x47E4E977581C5B55: result[0] = car().limp; break;               // IS_PED_RAGDOLL
@@ -133,9 +134,18 @@ void answer()
 	case 0xFB71170B7E76ACBA: result[0] = strcmp(text_argument(1), "headlight_l") == 0 ? 3 : 4; break;
 	case 0x44A8FCB8ED227738: return_vector(moved(position_of(static_cast<int>(arguments[0])), {arguments[1] == 3 ? -0.7f : 0.7f, 2, 0}, 1)); break;
 	case 0xA200EB1EE790F448: return_vector({0, -6, 2}); break;            // GET_FINAL_RENDERED_CAM_COORD
-	case 0x377906D8A31E5586: result[0] = 1; break;                        // a straight line
+	case 0x377906D8A31E5586:                                              // a straight line
+		result[0] = 1;
+		lineGoesDown = arguments[0] == arguments[3] && arguments[1] == arguments[4];
+		break;
 	case 0x65287525D951F6BE:                                              // and what it met
 		result[0] = 2;
+		if (lineGoesDown)
+		{
+			*reinterpret_cast<int *>(arguments[1]) = !world.airborne;
+			write_vector(2, {0, 0, -1});
+			break;
+		}
 		*reinterpret_cast<int *>(arguments[1]) = world.inLaser || world.materialInLaser;
 		write_vector(2, world.cars.count(world.inLaser) ? world.cars[world.inLaser].position : Vec{0, 30, 0});
 		write_vector(3, {0, -1, 0});
@@ -144,7 +154,8 @@ void answer()
 		break;
 	case 0x6B83617E04503888: result[0] = ++world.fires; break;            // START_SCRIPT_FIRE
 	case 0x8702416E512EC454: result[0] = 1; break;                        // HAS_NAMED_PTFX_ASSET_LOADED
-	case 0x580417101DDB492F: case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;
+	case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;          // IS_DISABLED_CONTROL_JUST_PRESSED
+	case 0xD031A9162D01088C: result[0] = 1; break;                        // HAS_ANIM_DICT_LOADED
 	case 0x11E65974A982637C: return_float(arguments[1] == 31 ? -world.stickAhead : world.steering); break;
 	case 0x79CFD9827CC979B6: result[0] = static_cast<UINT64>(-1); break;  // GET_PED_PARACHUTE_STATE
 	case 0x15C40837039FFAF7: return_float(1 / 60.0f); break;              // GET_FRAME_TIME
@@ -235,6 +246,13 @@ int fake_all_vehicles(int *handles, int capacity)
 	int count = 0;
 	for (auto &each : fake::world.cars)
 		if (count < capacity && !each.second.person) handles[count++] = each.first;
+	return count;
+}
+int fake_all_peds(int *handles, int capacity)
+{
+	int count = 0;
+	for (auto &each : fake::world.cars)
+		if (count < capacity && each.second.person) handles[count++] = each.first;
 	return count;
 }
 void fake_init(UINT64 identifier)

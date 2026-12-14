@@ -1,10 +1,12 @@
 #include "player/super_jump.h"
 
 #include "core/camera.h"
+#include "core/line_test.h"
 #include "core/settings.h"
 #include "core/switches.h"
 #include "core/vectors.h"
 #include "core/while_on.h"
+#include "player/jump_pose.h"
 
 #include <algorithm>
 #include <initializer_list>
@@ -22,20 +24,28 @@ constexpr float kTurnRate = 540.0f;    // degrees a second, to face the way the 
 constexpr float kLongestFrame = 0.1f;  // seconds
 constexpr float kDegreesPerRadian = 180.0f / 3.14159265f;
 
-constexpr DWORD kTakeOffWithin = 1000;    // ms: the game crouches before it jumps
-constexpr DWORD kAirborneAfterJump = 500; // feet may still count as touching the ground
-constexpr DWORD kRiseHeldFor = 150;       // as the game's own jump sets a speed too
+constexpr float kFastestFall = 60.0f;  // metres a second
+
+constexpr DWORD kRiseHeldFor = 150; // ms. Until then, touching the ground doesn't count
 constexpr DWORD kSafeAfterLanding = 500;
+constexpr DWORD kHeldAfterLanding = 200; // so as not to slide
+
+constexpr float kFeetBelowMiddle = 1.0f; // metres
+constexpr float kLanded = 0.15f, kLandedIfTouching = 0.4f; // metres from the feet to the ground
+
+// For landing on something that the test for the ground misses, such as a narrow edge
+constexpr float kStill = 0.5f; // metres a second
+constexpr DWORD kLandedIfStillFor = 250;
 
 struct Jump
 {
 	bool going = false;
 	Vector3 travel = {}; // level with the ground, in metres a second
-	float riseSpeed = 0.0f;
-	DWORD startedAt = 0;
+	float rise = 0.0f;   // the same, upwards
+	DWORD startedAt = 0, lastMoved = 0;
 } jump;
 
-DWORD takeOffUntil = 0; // while the button has been pressed, but the feet haven't left the ground
+DWORD heldUntil = 0; // after landing
 
 // Without this the game makes anyone who falls far go limp, and then die.
 struct Protection
@@ -57,15 +67,9 @@ struct Protection
 	}
 } protection;
 
-bool able_to_jump(Ped player)
+bool on_foot(Ped player)
 {
-	return switches::superJump.on && native::IS_PLAYER_CONTROL_ON(native::PLAYER_ID()) &&
-		!native::IS_ENTITY_DEAD(player) && !native::IS_PED_IN_ANY_VEHICLE(player, true);
-}
-
-bool climbing(Ped player)
-{
-	return native::IS_PED_CLIMBING(player) || native::IS_PED_VAULTING(player);
+	return native::IS_PLAYER_CONTROL_ON(native::PLAYER_ID()) && !native::IS_ENTITY_DEAD(player) && !native::IS_PED_IN_ANY_VEHICLE(player, true);
 }
 
 bool parachute_open(Ped player)
@@ -75,22 +79,33 @@ bool parachute_open(Ped player)
 	return state == kOpening || state == kOpen;
 }
 
-bool in_air(Ped player)
+// Where the game needs the button, or the player's movements, for something else
+bool busy(Ped player)
 {
-	return (jump.going && GetTickCount() - jump.startedAt < kAirborneAfterJump) || native::IS_ENTITY_IN_AIR(player);
+	return native::IS_PED_CLIMBING(player) || native::IS_PED_VAULTING(player) || native::IS_PED_SWIMMING(player) || parachute_open(player);
 }
 
-// It is taken away from the game in the air, but needed on the ground to take off.
+// The game's own jump is blocked, as it can't be done in the air or for a few
+// seconds after landing.
 bool jump_pressed()
 {
-	if (jump.going) native::DISABLE_CONTROL_ACTION(kPlayerControls, kJump, true);
-	return native::IS_CONTROL_JUST_PRESSED(kPlayerControls, kJump) || native::IS_DISABLED_CONTROL_JUST_PRESSED(kPlayerControls, kJump);
+	static bool wasHeld = false;
+	native::DISABLE_CONTROL_ACTION(kPlayerControls, kJump, true);
+	const bool held = native::IS_DISABLED_CONTROL_PRESSED(kPlayerControls, kJump);
+	const bool pressed = held && !wasHeld;
+	wasHeld = held;
+	return pressed;
+}
+
+void block_walking()
+{
+	for (int control : {kMoveSideways, kMoveAhead}) native::DISABLE_CONTROL_ACTION(kPlayerControls, control, true);
 }
 
 // Where the left stick points, as seen by the camera. Its length is at most 1.
 Vector3 stick_direction()
 {
-	for (int control : {kMoveSideways, kMoveAhead}) native::DISABLE_CONTROL_ACTION(kPlayerControls, control, true);
+	block_walking();
 	const Vector3 ahead = unit(level(camera_direction())), right = make_vector(ahead.y, -ahead.x, 0.0f);
 	const Vector3 stick = right * native::GET_DISABLED_CONTROL_NORMAL(kPlayerControls, kMoveSideways) -
 		ahead * native::GET_DISABLED_CONTROL_NORMAL(kPlayerControls, kMoveAhead); // forwards is negative
@@ -110,55 +125,113 @@ void turn_towards(Ped player, const Vector3 &direction, float seconds)
 
 void start_jump(Ped player)
 {
-	if (!jump.going) jump.travel = level(native::GET_ENTITY_VELOCITY(player));
+	if (!jump.going)
+	{
+		jump.travel = level(native::GET_ENTITY_VELOCITY(player));
+		if (native::IS_PED_RAGDOLL(player)) native::CLEAR_PED_TASKS_IMMEDIATELY(player);
+	}
 	jump.going = true;
-	jump.riseSpeed = std::sqrt(2.0f * kGravity * super_jump_height());
-	jump.startedAt = GetTickCount();
-	takeOffUntil = 0;
+	jump.rise = std::sqrt(2.0f * kGravity * super_jump_height());
+	jump.startedAt = jump.lastMoved = GetTickCount();
+	heldUntil = 0;
 }
 
-void fly(Ped player)
+// From the feet. Only looks as far as is needed to land this frame or the next.
+float height_above_ground(Ped player, float seconds)
 {
-	const DWORD sinceStart = GetTickCount() - jump.startedAt;
-	const float seconds = std::min(native::GET_FRAME_TIME(), kLongestFrame);
-	Vector3 velocity = native::GET_ENTITY_VELOCITY(player);
-	if (sinceStart < kRiseHeldFor)
-		velocity.z = jump.riseSpeed - kGravity * static_cast<float>(sinceStart) / 1000.0f;
-	else if (native::HAS_ENTITY_COLLIDED_WITH_ANYTHING(player))
-		jump.travel = level(velocity); // or it would keep pushing into a wall
+	const float furthest = kLandedIfTouching + std::max(-jump.rise, 0.0f) * seconds * 2.0f;
+	const Vector3 middle = native::GET_ENTITY_COORDS(player, false);
+	const Vector3 below = middle - make_vector(0.0f, 0.0f, kFeetBelowMiddle + furthest);
+	const Obstacle ground = first_in_way(middle, below, kMap | kVehicles | kObjects, player);
+	return ground.found ? middle.z - ground.where.z - kFeetBelowMiddle : furthest + 1.0f;
+}
 
+void steer(Ped player, float seconds)
+{
 	const Vector3 stick = stick_direction();
-	if (length(stick) > 0.0f)
+	if (length(stick) == 0.0f) return;
+	// Speed from before the jump is kept, even if it is over the limit.
+	const float fastest = std::max(super_jump_speed(), length(jump.travel));
+	jump.travel = jump.travel + stick * (kAcceleration * seconds);
+	if (length(jump.travel) > fastest) jump.travel = unit(jump.travel) * fastest;
+	turn_towards(player, stick, seconds);
+}
+
+// Returns whether the player has landed.
+bool fly(Ped player)
+{
+	const DWORD now = GetTickCount();
+	const float seconds = std::clamp(native::GET_FRAME_TIME(), 0.001f, kLongestFrame);
+	if (now - jump.startedAt < kRiseHeldFor)
+		steer(player, seconds);
+	else
 	{
-		// Speed from before the jump is kept, even if it is over the limit.
-		const float fastest = std::max(super_jump_speed(), length(jump.travel));
-		jump.travel = jump.travel + stick * (kAcceleration * seconds);
-		if (length(jump.travel) > fastest) jump.travel = unit(jump.travel) * fastest;
-		turn_towards(player, stick, seconds);
+		const Vector3 actual = native::GET_ENTITY_VELOCITY(player);
+		const bool touching = native::HAS_ENTITY_COLLIDED_WITH_ANYTHING(player);
+		if (touching) // or it would keep pushing into a wall or ceiling
+		{
+			jump.travel = level(actual);
+			jump.rise = std::min(jump.rise, actual.z);
+		}
+		if (std::fabs(actual.z) > kStill) jump.lastMoved = now;
+		if (native::IS_ENTITY_IN_WATER(player) || now - jump.lastMoved > kLandedIfStillFor) return true;
+		steer(player, seconds);
+		if (jump.rise <= 0.0f)
+		{
+			const float height = height_above_ground(player, seconds);
+			if (height < (touching ? kLandedIfTouching : kLanded)) return true;
+			jump.rise = std::max(jump.rise, -height / seconds); // to touch down, not crash through
+		}
 	}
-	set_velocity(player, make_vector(jump.travel.x, jump.travel.y, velocity.z));
+	set_velocity(player, make_vector(jump.travel.x, jump.travel.y, jump.rise));
+	jump.rise = std::max(jump.rise - kGravity * seconds, -kFastestFall);
+	hold_jump_pose(player);
+	return false;
+}
+
+void land(Ped player)
+{
+	jump = Jump();
+	drop_jump_pose(player);
+	if (native::IS_ENTITY_IN_WATER(player)) return;
+	set_velocity(player, make_vector(0.0f, 0.0f, 0.0f));
+	native::CLEAR_PED_TASKS_IMMEDIATELY(player); // or the game has them stumble or roll
+	heldUntil = GetTickCount() + kHeldAfterLanding;
+}
+
+void stay_put(Ped player)
+{
+	block_walking();
+	set_velocity(player, make_vector(0.0f, 0.0f, std::min(native::GET_ENTITY_VELOCITY(player).z, 0.0f)));
+}
+
+void give_up(Ped player)
+{
+	if (jump.going) drop_jump_pose(player);
+	jump = Jump();
+	heldUntil = 0;
 }
 
 void update_jump(Ped player)
 {
 	static Ped last = 0; // as the player can change character
-	if (player != last || !able_to_jump(player))
+	if (player != last)
 	{
-		last = player;
+		if (last && native::DOES_ENTITY_EXIST(last)) give_up(last);
 		jump = Jump();
-		takeOffUntil = 0;
-		return;
+		heldUntil = 0;
+		last = player;
 	}
-	native::SET_SUPER_JUMP_THIS_FRAME(native::PLAYER_ID());
-
-	const DWORD now = GetTickCount();
-	if (jump.going && (!in_air(player) || climbing(player) || parachute_open(player))) jump = Jump();
-	if (jump_pressed()) takeOffUntil = now + kTakeOffWithin;
-	if (climbing(player) || parachute_open(player)) takeOffUntil = 0;
-	if (now < takeOffUntil && in_air(player)) start_jump(player);
-	if (!jump.going) return;
-	fly(player);
-	protection.until = now + kSafeAfterLanding;
+	// One that is under way is finished even if the switch is turned off.
+	if ((!switches::superJump.on && !jump.going) || !on_foot(player) || busy(player)) return give_up(player);
+	prepare_jump_pose();
+	if (jump_pressed() && switches::superJump.on) start_jump(player);
+	if (jump.going)
+	{
+		protection.until = GetTickCount() + kSafeAfterLanding;
+		if (fly(player)) land(player);
+	}
+	if (GetTickCount() < heldUntil) stay_put(player);
 }
 
 } // namespace
