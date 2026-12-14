@@ -49,6 +49,9 @@ On the keyboard:
 | | LOSE A WANTED STAR | One star fewer |
 | WEAPON | ALWAYS HAVE ALL | Every two seconds, replaces any that are missing |
 | | GIVE ALL NOW | Also fills up the ones the player has |
+| | HELLBRINGER: LASER | The Unholy Hellbringer, a ray gun, fires the laser wherever the crosshair points, for as long as the trigger is held. Only on foot |
+| | UP-N-ATOMIZER: LEVITATE | The Up-n-Atomizer, a ray pistol, throws the vehicle or person it hits high into the air |
+| | LASER COLOUR, LASER VOLUME | The same as in VEHICLE, and for both lasers |
 | VEHICLE | SPAWN A VEHICLE | By type, then by the name used in the game |
 | | START IN DRIVER'S SEAT | Puts the player straight into a spawned vehicle |
 | | INVINCIBLE | The vehicle the player is in |
@@ -57,7 +60,8 @@ On the keyboard:
 | | BOOST WITH A | Holding it goes well beyond the normal top speed |
 | | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
 | | EXTRA CHAOS | Like KNOCK ASIDE, whether that is on or not, but they are thrown much harder and the player loses hardly any speed. Off at first |
-| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch, and set fire to trees, bushes and wood. They snap to the nearest vehicle ahead. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER (HOLD D-PAD RIGHT) | Beams from the headlights that blow up any vehicle they touch, set fire to people and knock them back, and set fire to trees, bushes and wood. They are aimed at the nearest vehicle ahead when fired, and then only turn with the player's vehicle until the button is let go. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER COLOUR | Orange, red, yellow, green, sky blue, blue, purple, pink or white. D-pad left and right, or number pad 4 and 6, change it |
 | | LASER VOLUME | D-pad left and right, or number pad 4 and 6, change it |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
@@ -73,7 +77,7 @@ Switches stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, how far to the side the laser aims, how hard the Up-n-Atomizer throws, and RAINY RIDE's motorbike, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building
@@ -89,7 +93,8 @@ then draws the menu's pages as pictures.
 | `src/controller/` | Which of the controller's buttons the game sees, and the game's volume |
 | `src/menu/` | Keys, moving around, how it looks, and what is in it (`pages.cpp`) |
 | `src/player/`, `src/vehicle/`, `src/world/` | What the options do |
-| `src/laser/` | The laser: aiming, looks, light, fires and sound |
+| `src/laser/` | The laser: what it does, aiming from headlights, looks, light, fires and sound |
+| `src/guns/` | The guns that fire the laser and levitate |
 | `src/core/` | Script Hook V, the game's functions, switches and settings |
 | `src/data/` | Vehicles and weapons, rebuilt by `tools/update_lists.py` |
 | `tests/` | The tests |

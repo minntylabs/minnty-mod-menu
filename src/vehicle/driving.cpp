@@ -2,7 +2,7 @@
 
 #include "core/natives.h"
 #include "vehicle/air_steering.h"
-#include "laser/laser.h"
+#include "laser/headlight_laser.h"
 #include "vehicle/launch.h"
 #include "vehicle/nitro.h"
 #include "vehicle/ramming.h"
@@ -34,5 +34,5 @@ void update_driving()
 	update_nitro(vehicle, buttons.boostHeld);
 	update_launch(vehicle, buttons.jumpPressed);
 	update_air_steering(in_launched_jump(vehicle) ? vehicle : 0, buttons.airSteering);
-	update_laser(vehicle, buttons.laserHeld);
+	update_headlight_laser(vehicle, buttons.laserHeld);
 }

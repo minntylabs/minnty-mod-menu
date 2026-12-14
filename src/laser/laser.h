@@ -1,9 +1,24 @@
-// A laser fired from the headlights of the player's car or motorbike, which
-// blows up the vehicles it touches and sets trees and wood on fire.
+// A laser beam and what it does: blows up vehicles, burns people and knocks them
+// back, and sets trees and wood on fire. What fires it decides where from and where to.
 #pragma once
 
-#include "core/natives.h"
+#include "core/line_test.h"
 
-// Called once a frame with the car or motorbike the player is driving, if any,
-// and whether the button to fire is held.
-void update_laser(Vehicle vehicle, bool held);
+#include <vector>
+
+constexpr float kLaserRange = 200.0f; // metres
+
+// What can stop it
+constexpr int kStopsLaser = kMap | kVehicles | kPeople | kObjects, kLeavesToo = kStopsLaser | kLeaves;
+
+struct LaserRay
+{
+	Vector3 start, direction; // the direction's length is 1
+};
+
+// Called every frame that it is firing, with at least one ray and at most two.
+// They go through `from`, which is what or who they are fired by.
+void fire_laser(const std::vector<LaserRay> &rays, Entity from, int stoppedBy);
+
+// Called once a frame, whether firing or not, after any call to fire_laser.
+void update_laser();

@@ -281,6 +281,17 @@ Vec last_line_end()
 	return {as_float(line[3]), as_float(line[4]), as_float(line[5])};
 }
 
+// Lets go of the button, then holds it for long enough to fire
+void fire_again()
+{
+	world.laserButton = false;
+	frames(1);
+	world.laserButton = true;
+	frames(1);
+	Sleep(250);
+	frames(1);
+}
+
 void test_laser_aim_and_fires()
 {
 	drive_at(10);
@@ -293,14 +304,17 @@ void test_laser_aim_and_fires()
 
 	world.cars[9] = {1, {10, 80, -3}, {}};
 	world.cars[10] = {1, {-6, 40, 0}, {}}; // nearer
+	frames(1);
+	CHECK(std::fabs(last_line_end().x - 0.7f) < 0.01f); // it was aimed when fired
 	world.inLaser = 10;
-	frames(1);
+	fire_again();
 	CHECK(last_line_end().x < -10 && world.cars[10].dead);
-	frames(1);
-	CHECK(last_line_end().x < -10); // for a moment longer
 	Sleep(250);
-	world.inLaser = 9;
+	world.cars[10].position.x = 20;
 	frames(1);
+	CHECK(last_line_end().x < -10); // neither follows it nor moves on to another
+	world.inLaser = 9;
+	fire_again();
 	CHECK(last_line_end().x > 10 && last_line_end().z < -3 && world.cars[9].dead);
 
 	world.cars.erase(9);
@@ -317,10 +331,94 @@ void test_laser_aim_and_fires()
 	frames(1);
 }
 
+void test_laser_colour()
+{
+	auto light = [] {
+		const Arguments &last = calls[0xF2A1B2771A01DBD4].back();
+		return std::vector<UINT64>{last[3], last[4], last[5]};
+	};
+	open_at(3);
+	down(9);
+	CHECK(shows("LASER COLOUR") && shows("< ORANGE >"));
+	press(VK_NUMPAD4);
+	CHECK(shows("< WHITE >"));
+	for (int i = 0; i < 5; i++) press(VK_NUMPAD6);
+	CHECK(shows("< SKY BLUE >"));
+	press(VK_F9);
+	drive_at(10);
+	world.laserButton = true;
+	frames(1);
+	Sleep(250);
+	frames(1);
+	CHECK((light() == std::vector<UINT64>{60, 180, 255}));
+	world.laserButton = false;
+	frames(1);
+}
+
+void test_laser_gun()
+{
+	constexpr UINT64 kEntityFire = 0xF6A9D9708F6F23DF, kTriangle = 0xAC26716048436851;
+	world.cars.clear();
+	world.inVehicle = 0;
+	world.gun = 0x476BF155;
+	world.cars[20] = {1, {0, 20, 0}, {}};
+	world.cars[20].person = true;
+	world.inLaser = 20;
+	frames(1);
+	CHECK(calls[kTriangle].empty());
+	world.trigger = true;
+	frames(1);
+	CHECK(calls[kTriangle].empty() && !calls[0xE8A25867FBA3B05E].empty()); // raising it
+	world.aiming = true;
+	frames(1);
+	CHECK(calls[kTriangle].size() > 100 && calls[kEntityFire].size() == 1);
+	frames(3);
+	CHECK(calls[kEntityFire].empty());
+	CHECK(world.cars[20].velocity.y > 5 && world.cars[20].velocity.z > 2); // away from the player
+	world.cars[21] = {1, {0, 30, 0}, {}};
+	world.inLaser = 21;
+	frames(1);
+	CHECK(world.cars[21].dead);
+	world.trigger = world.aiming = false;
+	frames(1);
+	CHECK(calls[kTriangle].empty());
+}
+
+void test_levitating_gun()
+{
+	world.cars.clear();
+	world.gun = 0xAF3696A1;
+	world.cars[20] = {1, {0, 20, 0}, {}};
+	world.cars[20].person = true;
+	world.cars[21] = {1, {0, 30, 0}, {0, 5, 0}};
+	for (int each : {20, 21})
+	{
+		world.inLaser = each;
+		world.shooting = true;
+		frames(3);
+		world.shooting = false;
+		frames(1);
+	}
+	CHECK(world.cars[20].velocity.z > 25);
+	CHECK(world.cars[21].velocity.z > 40 && world.cars[21].velocity.y == 5 && !world.cars[21].dead);
+	open_at(2);
+	save_drawing("weapon");
+	choose(3); // off
+	press(VK_F9);
+	world.cars[21].velocity = {};
+	world.shooting = true;
+	frames(2);
+	CHECK(world.cars[21].velocity.z == 0);
+	world.shooting = false;
+	world.gun = 0;
+	world.inLaser = 0;
+	frames(1);
+}
+
 void test_laser_volume()
 {
 	open_at(3);
-	down(9);
+	down(10);
 	CHECK(shows("LASER VOLUME") && shows("< 0% >"));
 	press(VK_NUMPAD6);
 	CHECK(shows("< 10% >"));
@@ -420,6 +518,11 @@ void test_saved_switches(bool secondRun)
 		CHECK(world.stars == 0); // never wanted is still on
 	}
 	if (!secondRun) CHECK(GetPrivateProfileIntA("Switches", "StartInDriversSeat", 1, path) == 0);
+	if (secondRun)
+	{
+		open_at(2);
+		CHECK(shows("< SKY BLUE >"));
+	}
 }
 
 } // namespace
@@ -456,6 +559,9 @@ extern "C" int run_tests()
 		test_extra_chaos();
 		test_laser();
 		test_laser_aim_and_fires();
+		test_laser_colour();
+		test_laser_gun();
+		test_levitating_gun();
 		test_laser_volume();
 		test_laser_sound();
 		test_rainy_ride();

@@ -13,6 +13,8 @@ namespace switches {
 inline Switch playerInvincible = {"INVINCIBLE", "PlayerInvincible", true};
 inline Switch neverWanted = {"NEVER WANTED", "NeverWanted", false};
 inline Switch allWeapons = {"ALWAYS HAVE ALL", "AlwaysHaveAllWeapons", true};
+inline Switch laserGun = {"HELLBRINGER: LASER", "LaserGun", true};
+inline Switch levitatingGun = {"UP-N-ATOMIZER: LEVITATE", "LevitatingGun", true};
 
 inline Switch startInSeat = {"START IN DRIVER'S SEAT", "StartInDriversSeat", true};
 inline Switch vehicleInvincible = {"INVINCIBLE", "VehicleInvincible", true};

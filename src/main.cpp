@@ -1,9 +1,12 @@
 // Starts the menu in the game, and runs it once a frame.
 #include "controller/controller.h"
+#include "core/choices.h"
 #include "core/files.h"
 #include "core/levels.h"
 #include "core/script_hook.h"
 #include "core/switches.h"
+#include "guns/special_guns.h"
+#include "laser/laser.h"
 #include "menu/keyboard.h"
 #include "menu/menu.h"
 #include "menu/message.h"
@@ -17,12 +20,14 @@
 #include "vehicle/radio.h"
 #include "vehicle/spawner.h"
 #include "world/clock.h"
+#include "world/throwing.h"
 #include "world/weather.h"
 
 static void run()
 {
 	load_switches();
 	load_levels();
+	load_choices();
 	start_controller();
 	Menu menu([&menu] { return main_page(menu); });
 	for (;;)
@@ -33,7 +38,10 @@ static void run()
 		update_player();
 		update_weapons();
 		update_protection();
+		update_throwing();
 		update_driving();
+		update_special_guns();
+		update_laser(); // after everything that fires it
 		update_adverts();
 		update_radio();
 		update_auto_camera();

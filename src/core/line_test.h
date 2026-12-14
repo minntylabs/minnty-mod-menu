@@ -12,6 +12,6 @@ struct Obstacle
 };
 
 // What can be in the way. Can be added together.
-constexpr int kMap = 1, kVehicles = 2, kObjects = 16, kLeaves = 256;
+constexpr int kMap = 1, kVehicles = 2, kPeople = 4 | 8, kObjects = 16, kLeaves = 256;
 
 Obstacle first_in_way(const Vector3 &from, const Vector3 &to, int kinds, Entity ignored);

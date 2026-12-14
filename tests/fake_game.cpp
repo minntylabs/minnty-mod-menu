@@ -85,7 +85,7 @@ void answer()
 	case 0xE28E54788CE8F12D: result[0] = world.stars; break;              // GET_PLAYER_WANTED_LEVEL
 	case 0x39FF19C64EF7DA5B: world.stars = static_cast<int>(arguments[1]); break;
 	case 0xB302540597885499: world.stars = 0; break;                      // CLEAR_PLAYER_WANTED_LEVEL
-	case 0x997ABD671D25CA0B: result[0] = 0xAB00 | (world.inVehicle != 0); break; // with leftovers
+	case 0x997ABD671D25CA0B: result[0] = 0xAB00 | (arguments[0] == kPlayerPed && world.inVehicle != 0); break; // with leftovers
 	case 0x9A9112A0FE9A4713: result[0] = world.inVehicle; break;          // GET_VEHICLE_PED_IS_IN
 	case 0xBB40DD2270B65366: result[0] = kPlayerPed; break;               // GET_PED_IN_VEHICLE_SEAT
 	case 0xF75B0D629E1C063D: world.inVehicle = static_cast<int>(arguments[1]); break;
@@ -119,9 +119,15 @@ void answer()
 	case 0xAC09CA973C564252: result[0] = strcmp(text_argument(0), "SHARED") == 0; break;
 	case 0x7B5280EBA9840C72: return_text("Shared Name"); break;
 	case 0x7F6DB52EEFC96DF8: result[0] = 1; break;                        // IS_THIS_MODEL_A_CAR
-	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : world.boostButton; break;
-	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])); break; // IS_ENTITY_A_VEHICLE
-	case 0x5F9532F3B5CC2551: result[0] = car().dead; break;               // IS_ENTITY_DEAD
+	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : arguments[1] == 24 ? world.trigger : world.boostButton; break;
+	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])) && !car().person; break; // IS_ENTITY_A_VEHICLE
+	case 0x524AC5ECEA15343E: result[0] = arguments[0] == kPlayerPed || (world.cars.count(static_cast<int>(arguments[0])) && car().person); break; // IS_ENTITY_A_PED
+	case 0x47E4E977581C5B55: result[0] = car().limp; break;               // IS_PED_RAGDOLL
+	case 0xAE99FB955581844A: car().limp = true; break;                    // SET_PED_TO_RAGDOLL
+	case 0x0A6DB4965674D243: result[0] = world.gun; break;                // GET_SELECTED_PED_WEAPON
+	case 0x7EE53118C892B513: result[0] = world.aiming; break;             // GET_PED_CONFIG_FLAG
+	case 0x34616828CD07F1A1: result[0] = world.shooting; break;           // IS_PED_SHOOTING
+	case 0x5F9532F3B5CC2551: result[0] = arguments[0] != kPlayerPed && car().dead; break;               // IS_ENTITY_DEAD
 	case 0xBA71116ADF5B514C: car().dead = true; break;                    // EXPLODE_VEHICLE
 	case 0xFB71170B7E76ACBA: result[0] = strcmp(text_argument(1), "headlight_l") == 0 ? 3 : 4; break;
 	case 0x44A8FCB8ED227738: return_vector(moved(position_of(static_cast<int>(arguments[0])), {arguments[1] == 3 ? -0.7f : 0.7f, 2, 0}, 1)); break;
@@ -226,7 +232,7 @@ int fake_all_vehicles(int *handles, int capacity)
 {
 	int count = 0;
 	for (auto &each : fake::world.cars)
-		if (count < capacity) handles[count++] = each.first;
+		if (count < capacity && !each.second.person) handles[count++] = each.first;
 	return count;
 }
 void fake_init(UINT64 identifier)

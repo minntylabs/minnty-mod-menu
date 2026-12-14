@@ -29,6 +29,8 @@ struct Car
 	float engine = 1000;
 	bool dead = false;
 	bool touching = false; // the player's vehicle
+	bool person = false;   // rather than a car
+	bool limp = false;     // if a person
 };
 
 struct World
@@ -40,6 +42,8 @@ struct World
 	int inLaser = 0; // the vehicle that a straight line meets, if any
 	UINT64 materialInLaser = 0; // or else a part of the map made of this
 	int fires = 0;
+	UINT64 gun = 0; // in the player's hand
+	bool trigger = false, aiming = false, shooting = false;
 	float steering = 0;
 	int clock = 14 * 3600 + 30 * 60; // seconds
 	std::string weather, keptWeather;

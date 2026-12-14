@@ -1,5 +1,6 @@
 #include "menu/pages.h"
 
+#include "core/choices.h"
 #include "core/levels.h"
 #include "laser/laser_sound.h"
 #include "menu/message.h"
@@ -33,6 +34,14 @@ Item level_item(Level &which, void (*changed)())
 	        [change_by](int direction) { change_by(direction * kStep); }};
 }
 
+// Left and right go through the choices, and so does choosing it.
+Item choice_item(Choice &which)
+{
+	return {which.label, [&which] { change(which, 1); }, nullptr,
+	        [&which] { return std::string("< ") + which.names[which.chosen] + " >"; },
+	        [&which](int direction) { change(which, direction); }};
+}
+
 // `makePage` is only called when the item is chosen.
 template <typename MakePage>
 Item page_item(Menu &menu, const std::string &label, MakePage makePage)
@@ -57,6 +66,10 @@ Page weapon_page()
 			give_all_weapons();
 			show_message("all weapons given");
 		}},
+		switch_item(switches::laserGun),
+		switch_item(switches::levitatingGun),
+		choice_item(choices::laserColour),
+		level_item(levels::laserVolume, sample_laser_sound),
 	}};
 }
 
@@ -89,6 +102,7 @@ Page vehicle_page(Menu &menu)
 		switch_item(switches::knockAside),
 		switch_item(switches::extraChaos),
 		switch_item(switches::laser),
+		choice_item(choices::laserColour),
 		level_item(levels::laserVolume, sample_laser_sound),
 	}};
 }

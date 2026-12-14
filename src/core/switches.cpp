@@ -8,6 +8,7 @@ constexpr char kSection[] = "Switches";
 
 Switch *const all[] = {
 	&switches::playerInvincible, &switches::neverWanted, &switches::allWeapons,
+	&switches::laserGun, &switches::levitatingGun,
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,
 	&switches::extraChaos, &switches::laser,

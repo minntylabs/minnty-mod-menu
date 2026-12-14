@@ -73,7 +73,14 @@ inline void SET_PED_INTO_VEHICLE(Ped ped, Vehicle vehicle, int seat) { detail::c
 inline void SET_PED_CONFIG_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0x1913FE4CBF41C463, ped, flag, on); }
 inline void SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(Ped ped, int when) { detail::call<void>(0x7A6535691B477C48, ped, when); }
 
+inline bool GET_PED_CONFIG_FLAG(Ped ped, int flag) { return detail::call<bool>(0x7EE53118C892B513, ped, flag, true); }
+inline bool SET_PED_TO_RAGDOLL(Ped ped, int least, int most, int kind) { return detail::call<bool>(0xAE99FB955581844A, ped, least, most, kind, false, false, false); }
+inline bool IS_PED_RAGDOLL(Ped ped) { return detail::call<bool>(0x47E4E977581C5B55, ped); }
+
 // Weapons
+inline Hash GET_SELECTED_PED_WEAPON(Ped ped) { return detail::call<Hash>(0x0A6DB4965674D243, ped); }
+inline Entity GET_CURRENT_PED_WEAPON_ENTITY_INDEX(Ped ped) { return detail::call<Entity>(0x3B390A939AF0B5FC, ped, false); }
+inline bool IS_PED_SHOOTING(Ped ped) { return detail::call<bool>(0x34616828CD07F1A1, ped); }
 inline bool IS_WEAPON_VALID(Hash weapon) { return detail::call<bool>(0x937C71165CF334B3, weapon); }
 inline bool HAS_PED_GOT_WEAPON(Ped ped, Hash weapon) { return detail::call<bool>(0x8DECB02F88F428BC, ped, weapon, false); }
 inline void GIVE_WEAPON_TO_PED(Ped ped, Hash weapon, int ammo, bool hidden, bool inHand) { detail::call<void>(0xBF0FD6E56C964FCB, ped, weapon, ammo, hidden, inHand); }
@@ -83,6 +90,7 @@ inline bool DOES_ENTITY_EXIST(Entity entity) { return detail::call<bool>(0x7239B
 inline bool IS_ENTITY_IN_AIR(Entity entity) { return detail::call<bool>(0x886E37EC497200B6, entity); }
 inline bool IS_ENTITY_TOUCHING_ENTITY(Entity entity, Entity other) { return detail::call<bool>(0x17FFC1B2BA35A494, entity, other); }
 inline bool IS_ENTITY_A_VEHICLE(Entity entity) { return detail::call<bool>(0x6AC7003FA6E5575E, entity); }
+inline bool IS_ENTITY_A_PED(Entity entity) { return detail::call<bool>(0x524AC5ECEA15343E, entity); }
 inline bool IS_ENTITY_DEAD(Entity entity) { return detail::call<bool>(0x5F9532F3B5CC2551, entity, false); }
 inline int GET_ENTITY_BONE_INDEX_BY_NAME(Entity entity, const char *name) { return detail::call<int>(0xFB71170B7E76ACBA, entity, name); }
 inline Vector3 GET_WORLD_POSITION_OF_ENTITY_BONE(Entity entity, int bone) { return detail::call<Vector3>(0x44A8FCB8ED227738, entity, bone); }
@@ -92,6 +100,7 @@ inline float GET_ENTITY_HEADING(Entity entity) { return detail::call<float>(0xE8
 inline Vector3 GET_ENTITY_FORWARD_VECTOR(Entity entity) { return detail::call<Vector3>(0x0A794A5A57F8DF91, entity); }
 inline Vector3 GET_ENTITY_VELOCITY(Entity entity) { return detail::call<Vector3>(0x4805D2B1D8CF94A9, entity); }
 inline void SET_ENTITY_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x1C99BB7B6E96D16F, entity, x, y, z); }
+inline void ACTIVATE_PHYSICS(Entity entity) { detail::call<void>(0x710311ADF0E20730, entity); }
 inline Vector3 GET_ENTITY_ROTATION_VELOCITY(Entity entity) { return detail::call<Vector3>(0x213B91045D09B983, entity); }
 inline void SET_ENTITY_ANGULAR_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x8339643499D1222E, entity, x, y, z); }
 inline Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity entity, float x, float y, float z) { return detail::call<Vector3>(0x1899F328B0E12848, entity, x, y, z); }
@@ -161,6 +170,7 @@ inline void START_PARTICLE_FX_NON_LOOPED_AT_COORD(const char *effect, float x, f
 }
 
 inline int START_SCRIPT_FIRE(float x, float y, float z, int spreadsTo, bool gas) { return detail::call<int>(0x6B83617E04503888, x, y, z, spreadsTo, gas); }
+inline int START_ENTITY_FIRE(Entity entity) { return detail::call<int>(0xF6A9D9708F6F23DF, entity); }
 inline void REMOVE_SCRIPT_FIRE(int fire) { detail::call<void>(0x7FF548385680673F, fire); }
 
 // Controls and camera
@@ -168,6 +178,9 @@ inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detai
 inline bool IS_DISABLED_CONTROL_PRESSED(int group, int control) { return detail::call<bool>(0xE2587F8CBBD87B1D, group, control); }
 inline bool IS_DISABLED_CONTROL_JUST_PRESSED(int group, int control) { return detail::call<bool>(0x91AEF906BCA88877, group, control); }
 inline float GET_DISABLED_CONTROL_NORMAL(int group, int control) { return detail::call<float>(0x11E65974A982637C, group, control); }
+inline void SET_CONTROL_VALUE_NEXT_FRAME(int group, int control, float value) { detail::call<void>(0xE8A25867FBA3B05E, group, control, value); }
+// In degrees: x is up and down, z is around
+inline Vector3 GET_FINAL_RENDERED_CAM_ROT() { return detail::call<Vector3>(0x5B4E4C817FCC2DFB, 2); }
 inline Vector3 GET_FINAL_RENDERED_CAM_COORD() { return detail::call<Vector3>(0xA200EB1EE790F448); }
 inline void SET_CAM_VIEW_MODE_FOR_CONTEXT(int situation, int view) { detail::call<void>(0x2A2173E46DAECD12, situation, view); }
 

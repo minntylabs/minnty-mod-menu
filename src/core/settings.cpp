@@ -82,3 +82,8 @@ float laser_aim_angle()
 {
 	return read_number("Laser", "AimAngle", 15.0f, 60.0f);
 }
+
+float levitating_strength()
+{
+	return read_number("LevitatingGun", "Strength", 1.0f, 3.0f);
+}

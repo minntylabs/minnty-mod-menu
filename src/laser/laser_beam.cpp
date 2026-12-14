@@ -5,6 +5,7 @@
 
 #include "core/noise.h"
 #include "core/vectors.h"
+#include "laser/laser_colour.h"
 
 #include <algorithm>
 #include <vector>
@@ -13,18 +14,26 @@ namespace {
 
 struct Colour
 {
-	int red, green, blue, alpha;
+	Rgb rgb;
+	int alpha;
+};
+
+// From the laser's edge colour, at 0, to that of its core, at 1
+struct Shade
+{
+	float towardsCore;
+	int alpha;
 };
 
 struct Strip
 {
 	float halfWidth; // metres
-	Colour colour;
+	Shade shade;
 };
 
-constexpr Strip kGlow[] = {{0.50f, {255, 90, 0, 14}}, {0.34f, {255, 95, 0, 20}}, {0.22f, {255, 100, 0, 30}}};
-constexpr Strip kFizz[] = {{0.11f, {255, 85, 0, 85}}, {0.065f, {255, 110, 0, 150}}};
-constexpr Strip kCore = {0.035f, {255, 140, 10, 255}};
+constexpr Strip kGlow[] = {{0.50f, {0.0f, 14}}, {0.34f, {0.1f, 20}}, {0.22f, {0.2f, 30}}};
+constexpr Strip kFizz[] = {{0.11f, {0.0f, 85}}, {0.065f, {0.4f, 150}}};
+constexpr Strip kCore = {0.035f, {1.0f, 255}};
 
 // The edges are worked out at points along the beam, which get further apart
 // with distance, as fewer are needed to look as detailed.
@@ -45,9 +54,16 @@ constexpr float kFlareTowardsCamera = 0.15f; // metres, clear of the surface it 
 constexpr char kSparkAsset[] = "core", kSparks[] = "ent_dst_elec_fire_sp";
 constexpr DWORD kSparksEvery = 80;
 
+Colour coloured(const Shade &shade)
+{
+	const LaserLook &look = laser_look();
+	auto mixed = [&shade](int edge, int core) { return edge + static_cast<int>((core - edge) * shade.towardsCore); };
+	return {{mixed(look.edge.red, look.core.red), mixed(look.edge.green, look.core.green), mixed(look.edge.blue, look.core.blue)}, shade.alpha};
+}
+
 void draw_triangle(const Vector3 &a, const Vector3 &b, const Vector3 &c, const Colour &colour)
 {
-	native::DRAW_POLY(a, b, c, colour.red, colour.green, colour.blue, colour.alpha);
+	native::DRAW_POLY(a, b, c, colour.rgb.red, colour.rgb.green, colour.rgb.blue, colour.alpha);
 }
 
 // Everything needed to draw on the flat plane that faces the camera
@@ -93,16 +109,18 @@ void draw_fizzing(const Ribbon &ribbon, const Strip &strip, const std::vector<fl
 {
 	auto left = [&](float at) { return fizzing_edge(strip.halfWidth, at, seconds, seed); };
 	auto right = [&](float at) { return fizzing_edge(strip.halfWidth, at, seconds, seed + 1000.0f); };
+	const Colour colour = coloured(strip.shade);
 	for (std::size_t i = 1; i < points.size(); i++)
-		ribbon.draw(points[i - 1], points[i], left(points[i - 1]), right(points[i - 1]), left(points[i]), right(points[i]), strip.colour);
+		ribbon.draw(points[i - 1], points[i], left(points[i - 1]), right(points[i - 1]), left(points[i]), right(points[i]), colour);
 }
 
 void draw_straight(const Ribbon &ribbon, const Strip &strip)
 {
 	const float wideFrom = std::min(kWidensOver, ribbon.length);
 	const float narrow = strip.halfWidth * widening(0.0f), wide = strip.halfWidth * widening(wideFrom);
-	ribbon.draw(0.0f, wideFrom, narrow, narrow, wide, wide, strip.colour);
-	if (wideFrom < ribbon.length) ribbon.draw(wideFrom, ribbon.length, wide, wide, wide, wide, strip.colour);
+	const Colour colour = coloured(strip.shade);
+	ribbon.draw(0.0f, wideFrom, narrow, narrow, wide, wide, colour);
+	if (wideFrom < ribbon.length) ribbon.draw(wideFrom, ribbon.length, wide, wide, wide, wide, colour);
 }
 
 // A jagged, flickering star that faces the camera
@@ -112,7 +130,7 @@ void draw_flare(const Vector3 &where, const Vector3 &camera, float seconds)
 	const Vector3 towards = unit(camera - where);
 	const Vector3 right = unit(cross(make_vector(0.0f, 0.0f, 1.0f), towards)), up = cross(towards, right);
 	const Vector3 centre = where + towards * kFlareTowardsCamera;
-	for (const Strip &layer : {Strip{kFlareRadius, {255, 90, 0, 60}}, Strip{kFlareRadius * 0.5f, {255, 130, 10, 190}}})
+	for (const Strip &layer : {Strip{kFlareRadius, {0.0f, 60}}, Strip{kFlareRadius * 0.5f, {0.8f, 190}}})
 	{
 		auto corner = [&](int i) {
 			const float angle = kFullTurn * static_cast<float>(i) / kFlareCorners;
@@ -120,7 +138,8 @@ void draw_flare(const Vector3 &where, const Vector3 &camera, float seconds)
 			const float radius = layer.halfWidth * (0.35f + flicker);
 			return centre + right * (std::cos(angle) * radius) + up * (std::sin(angle) * radius);
 		};
-		for (int i = 0; i < kFlareCorners; i++) draw_triangle(centre, corner(i), corner(i + 1), layer.colour);
+		const Colour colour = coloured(layer.shade);
+		for (int i = 0; i < kFlareCorners; i++) draw_triangle(centre, corner(i), corner(i + 1), colour);
 	}
 }
 
