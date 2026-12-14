@@ -134,6 +134,7 @@ Page misc_page()
 		{"NEXT RADIO TRACK", skip_radio_track},
 		switch_item(switches::selfRadioFirst),
 		switch_item(switches::skipAdverts),
+		switch_item(switches::alwaysOnRadio),
 		switch_item(switches::autoCamera),
 	}};
 }

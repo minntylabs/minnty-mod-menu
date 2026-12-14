@@ -12,7 +12,7 @@ Switch *const all[] = {
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,
 	&switches::extraChaos, &switches::laser,
-	&switches::selfRadioFirst, &switches::skipAdverts, &switches::autoCamera,
+	&switches::selfRadioFirst, &switches::skipAdverts, &switches::alwaysOnRadio, &switches::autoCamera,
 };
 
 // Apart from MinntyModMenu.ini, which is for editing by hand.

@@ -11,6 +11,7 @@
 #include "menu/menu.h"
 #include "menu/message.h"
 #include "menu/pages.h"
+#include "player/foot_radio.h"
 #include "player/player.h"
 #include "player/super_jump.h"
 #include "player/weapons.h"
@@ -46,6 +47,7 @@ static void run()
 		update_laser(); // after everything that fires it
 		update_adverts();
 		update_radio();
+		update_foot_radio();
 		update_auto_camera();
 		update_clock();
 		update_weather();

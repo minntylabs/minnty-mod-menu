@@ -49,6 +49,8 @@ struct World
 	std::string weather, keptWeather;
 	std::map<int, Car> cars;
 	std::map<UINT64, int> weapons;
+	bool vehicleRadio = false, phoneRadio = false, cutscene = false;
+	std::string station; // on the radio
 	bool modelsLoad = true;
 	int nextCar = 100;
 };

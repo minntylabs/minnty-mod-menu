@@ -28,6 +28,7 @@ inline Switch laser = {"LASER (HOLD D-PAD RIGHT)", "Laser", true};
 
 inline Switch selfRadioFirst = {"SELF RADIO FIRST", "SelfRadioFirst", true};
 inline Switch skipAdverts = {"SKIP ADVERTS", "SkipAdverts", true};
+inline Switch alwaysOnRadio = {"ALWAYS-ON RADIO", "AlwaysOnRadio", false};
 inline Switch autoCamera = {"AUTO CAMERA", "AutoCamera", true};
 
 // Not saved, as they change the world rather than how the player plays.

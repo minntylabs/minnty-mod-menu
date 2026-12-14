@@ -70,6 +70,7 @@ On the keyboard:
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
 | | SELF RADIO FIRST | Every vehicle starts on Self Radio |
 | | SKIP ADVERTS | Keeps adverts off Self Radio, when the game's Self Radio setting is Sequential or Random |
+| | ALWAYS-ON RADIO | The radio also plays on foot, and in vehicles without one. It carries on with the station last heard in a vehicle, or Self Radio if there is none. Silent in cutscenes. Off at first |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
 Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump

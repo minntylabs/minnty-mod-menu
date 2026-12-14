@@ -159,6 +159,13 @@ void answer()
 	case 0x11E65974A982637C: return_float(arguments[1] == 31 ? -world.stickAhead : world.steering); break;
 	case 0x79CFD9827CC979B6: result[0] = static_cast<UINT64>(-1); break;  // GET_PED_PARACHUTE_STATE
 	case 0x15C40837039FFAF7: return_float(1 / 60.0f); break;              // GET_FRAME_TIME
+	case 0x109697E2FFBAC8A1: result[0] = world.vehicleRadio; break;       // DOES_PLAYER_VEH_HAVE_RADIO
+	case 0xF6D733C32076AD03: return_text(world.station.c_str()); break;   // GET_PLAYER_RADIO_STATION_NAME
+	case 0xC69EDA28699D5107: world.station = text_argument(0); break;     // SET_RADIO_TO_STATION_NAME
+	case 0xF1620ECB50E01DE7: result[0] = 1; break;                        // GET_NUM_UNLOCKED_RADIO_STATIONS
+	case 0xB28ECA15046CA8B9: return_text("RADIO_19_USER"); break;         // GET_RADIO_STATION_NAME
+	case 0xBF286C554784F3DF: world.phoneRadio = arguments[0] & 1; break;  // SET_MOBILE_PHONE_RADIO_STATE
+	case 0xD3C2E180A40F031E: result[0] = world.cutscene; break;           // IS_CUTSCENE_PLAYING
 	case 0x25223CA6B4D20B7F: result[0] = world.clock / 3600; break;
 	case 0x13D2B8ADD79640F2: result[0] = world.clock / 60 % 60; break;
 	case 0x494E97C2EF27C470: result[0] = world.clock % 60; break;

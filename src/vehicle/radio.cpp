@@ -8,8 +8,6 @@
 
 namespace {
 
-constexpr char kSelfRadio[] = "RADIO_19_USER";
-
 // The radio only comes on once the engine runs, so tuning is retried for a
 // while. Success means still being on Self Radio at the following check, as the
 // game may tune to a station of its own just after the player gets in.
@@ -39,15 +37,6 @@ bool is_self_radio(const char *station)
 bool on_self_radio()
 {
 	return is_self_radio(native::GET_PLAYER_RADIO_STATION_NAME());
-}
-
-// The game lists only the stations that can be chosen at the moment.
-bool self_radio_available()
-{
-	int count = native::GET_NUM_UNLOCKED_RADIO_STATIONS();
-	for (int i = 0; i < count; i++)
-		if (is_self_radio(native::GET_RADIO_STATION_NAME(i))) return true;
-	return false;
 }
 
 bool vehicle_has_radio()
@@ -118,6 +107,15 @@ void update_default_station()
 }
 
 } // namespace
+
+// The game lists only the stations that can be chosen at the moment.
+bool self_radio_available()
+{
+	int count = native::GET_NUM_UNLOCKED_RADIO_STATIONS();
+	for (int i = 0; i < count; i++)
+		if (is_self_radio(native::GET_RADIO_STATION_NAME(i))) return true;
+	return false;
+}
 
 // Presses the game's own key for this. The script function for
 // skipping, SKIP_RADIO_FORWARD, doesn't work for Self Radio.

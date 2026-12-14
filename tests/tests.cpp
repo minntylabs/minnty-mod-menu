@@ -640,6 +640,53 @@ void test_skipping_adverts(unsigned char *code)
 	press(VK_F9);
 }
 
+void test_always_on_radio()
+{
+	auto wait = [] {
+		frames(1);
+		Sleep(550);
+		frames(1);
+	};
+	world.inVehicle = 0;
+	world.station = "OFF";
+	wait();
+	CHECK(!world.phoneRadio && world.station == "OFF"); // starts off
+	open_at(6);
+	choose(3);
+	CHECK(shows("ALWAYS-ON RADIO"));
+	press(VK_F9);
+	wait();
+	CHECK(world.phoneRadio && world.station == "RADIO_19_USER");
+
+	world.cars[7] = {1, {}, {}};
+	world.inVehicle = 7;
+	world.vehicleRadio = true;
+	wait();
+	CHECK(!world.phoneRadio); // the vehicle's own plays
+	Sleep(1100); // until SELF RADIO FIRST leaves it alone
+	frames(1);
+	world.station = "RADIO_02_POP";
+	wait();
+	world.inVehicle = 0;
+	frames(1);
+	world.station = "OFF"; // as the game does on getting out
+	wait();
+	CHECK(world.phoneRadio && world.station == "RADIO_02_POP");
+	world.cutscene = true;
+	frames(1);
+	CHECK(!world.phoneRadio);
+	world.cutscene = false;
+
+	open_at(6);
+	choose(3);
+	press(VK_F9);
+	frames(1);
+	CHECK(!world.phoneRadio);
+	world.vehicleRadio = false;
+	world.station.clear();
+	world.cars.clear();
+}
+
 void test_saved_switches(bool secondRun)
 {
 	char path[MAX_PATH];
@@ -705,6 +752,7 @@ extern "C" int run_tests()
 		test_rainy_ride();
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);
+		test_always_on_radio();
 		test_controller();
 		test_controller_volume();
 	}
