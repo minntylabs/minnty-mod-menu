@@ -57,7 +57,7 @@ On the keyboard:
 | | BOOST WITH A | Holding it goes well beyond the normal top speed |
 | | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
 | | EXTRA CHAOS | Like KNOCK ASIDE, whether that is on or not, but they are thrown much harder and the player loses hardly any speed. Off at first |
-| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
+| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch, with a sound. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
@@ -72,7 +72,7 @@ Switches stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost, knock aside and extra chaos feel, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, how loud the laser is, and RAINY RIDE's motorbike, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building
@@ -108,6 +108,9 @@ Worth knowing:
 - The game brings adverts back to Self Radio when songs fail to start, and no script
   function stops that, so `adverts.cpp` changes one byte of the game's code in memory.
   A game update could move that code: then it changes nothing, and says so.
+- The laser's sound is made by `laser_synth.cpp` and played through Windows, not by the
+  game, so the game's own volume settings don't affect it, but Start with D-pad up or
+  down does.
 - The boost is a push, not a set speed, so that hills still slow it.
 
 ## Licence

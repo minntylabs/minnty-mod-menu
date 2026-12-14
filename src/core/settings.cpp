@@ -77,3 +77,8 @@ float chaos_speed_loss()
 {
 	return read_number("ExtraChaos", "SpeedLoss", 2.0f, 50.0f) / 100.0f;
 }
+
+float laser_volume()
+{
+	return read_number("Laser", "Volume", 60.0f, 100.0f) / 100.0f;
+}

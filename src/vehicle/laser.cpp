@@ -2,6 +2,7 @@
 
 #include "core/vectors.h"
 #include "vehicle/laser_beam.h"
+#include "vehicle/laser_sound.h"
 
 #include <unordered_map>
 #include <vector>
@@ -75,6 +76,7 @@ void update_laser(Vehicle vehicle, bool held)
 		exploded.clear();
 		return;
 	}
+	keep_laser_sounding();
 	const Vector3 direction = native::GET_ENTITY_FORWARD_VECTOR(vehicle);
 	int number = 0;
 	for (const Vector3 &start : headlights(vehicle)) fire(number++, vehicle, start, direction);

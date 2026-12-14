@@ -1,7 +1,9 @@
 #include "check.h"
 #include "controller_tests.h"
 #include "fake_game.h"
+#include "vehicle/laser_synth.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -272,6 +274,22 @@ void test_laser()
 	CHECK(triangles() == 0);
 }
 
+void test_laser_sound()
+{
+	LaserSynth synth;
+	auto loudest = [&synth](bool firing, float seconds) {
+		float most = 0;
+		for (int i = 0; i < seconds * LaserSynth::kSampleRate; i++) most = std::max(most, std::fabs(synth.next(firing)));
+		return most;
+	};
+	CHECK(loudest(false, 0.1f) == 0);
+	CHECK(loudest(true, 0.2f) > 0.2f);
+	const float later = loudest(true, 20);
+	CHECK(later > 0.2f && later < 1);
+	loudest(false, 0.25f);
+	CHECK(synth.silent() && loudest(false, 0.1f) == 0);
+}
+
 void test_rainy_ride()
 {
 	world.cars.clear();
@@ -380,6 +398,7 @@ extern "C" int run_tests()
 		test_knocking_aside();
 		test_extra_chaos();
 		test_laser();
+		test_laser_sound();
 		test_rainy_ride();
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);
