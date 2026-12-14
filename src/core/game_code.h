@@ -20,3 +20,8 @@ uint8_t *add_code_near(const uint8_t *nearby, const std::vector<uint8_t> &code);
 // else, which is also safe while the game is running it.
 uint8_t *called_by(const uint8_t *call);
 bool redirect_call(uint8_t *call, const uint8_t *target);
+
+// Makes the game jump to `target` on reaching `at`, the start of an
+// instruction. The first 5 bytes must lie within one group of 8 in memory. The change is made all at
+// once. False if it couldn't be.
+bool jump_instead(uint8_t *at, const uint8_t *target);

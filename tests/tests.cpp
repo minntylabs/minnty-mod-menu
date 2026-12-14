@@ -2,6 +2,7 @@
 #include "controller_tests.h"
 #include "fake_game.h"
 #include "laser/laser_synth.h"
+#include "repair_tests.h"
 
 #include <algorithm>
 #include <cmath>
@@ -969,17 +970,6 @@ void test_always_on_radio()
 	world.cars.clear();
 }
 
-void test_self_radio_rest()
-{
-	auto radio_loop = reinterpret_cast<void (*)(void *)>(GetProcAddress(GetModuleHandleA(nullptr), "run_radio_loop"));
-	alignas(8) unsigned char stream[0x840] = {50};
-	stream[0x831] = 1;
-	const DWORD start = GetTickCount();
-	radio_loop(stream);
-	CHECK(GetTickCount() - start >= 40); // a rest each time round
-	CHECK(stream[0] == 0 && stream[0x831] == 0); // and the game's own part still ran
-}
-
 void test_helmet()
 {
 	world.helmet = true;
@@ -1138,6 +1128,7 @@ extern "C" int run_tests()
 		test_skipping_adverts(advertCode);
 		test_always_on_radio();
 		test_self_radio_rest();
+		test_startup_freeze();
 		test_helmet();
 		test_bike_view(bikeCameras);
 		test_controller();

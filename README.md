@@ -109,6 +109,7 @@ then draws the menu's pages as pictures.
 | `src/player/`, `src/vehicle/`, `src/world/` | What the options do |
 | `src/laser/` | The laser: what it does, aiming from headlights, looks, light, fires and sound |
 | `src/guns/` | The guns that fire the laser and levitate |
+| `src/repairs/` | Mends faults in the game itself |
 | `src/core/` | Script Hook V, the game's functions, switches and settings |
 | `src/data/` | Vehicles and weapons, rebuilt by `tools/update_lists.py` |
 | `tests/` | The tests |
@@ -130,9 +131,14 @@ Worth knowing:
 - The game brings adverts back to Self Radio when songs fail to start, and no script
   function stops that, so `adverts.cpp` changes one byte of the game's code in memory.
   A game update could move that code: then it changes nothing, and says so.
-- While Self Radio plays, the game keeps a whole processor core busy for nothing.
-  `self_radio_rest.cpp` adds a short rest to that code in memory, whatever is switched on
-  or off. If a game update moves the code, it changes nothing.
+- `src/repairs/` mends two faults in the game by changing its code in memory, whatever is
+  switched on or off. If a game update moves that code, it is left alone.
+  - `startup_freeze.cpp`: the game sometimes froze for ever during the Rockstar startup
+    video, as one thread could use up the signal from the graphics card that another was
+    waiting for. `MinntyModMenu.log` says whether the repair is in use, and each time it
+    has prevented a freeze.
+  - `self_radio_rest.cpp`: while Self Radio plays, the game kept a whole processor core
+    busy for nothing.
 - The motorbike views are changed in memory too, by `bike_cameras.cpp`, which searches for
   them for some seconds after the game starts.
 - The laser's sound is made by `laser_synth.cpp` and played through Windows, not by the

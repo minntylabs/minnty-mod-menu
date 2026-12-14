@@ -1,8 +1,7 @@
-#include "vehicle/self_radio_rest.h"
+#include "repairs/self_radio_rest.h"
 
 #include "core/game_code.h"
-
-#include <cstring>
+#include "core/machine_code.h"
 
 #include <windows.h>
 
@@ -27,32 +26,9 @@ const std::vector<int> kBusyLoop = {
 };
 constexpr int kCall = 3;
 
-class Code
-{
-public:
-	Code &add(std::initializer_list<uint8_t> more)
-	{
-		bytes.insert(bytes.end(), more);
-		return *this;
-	}
-
-	Code &add_address(const void *address)
-	{
-		uint8_t parts[sizeof address];
-		std::memcpy(parts, &address, sizeof address);
-		bytes.insert(bytes.end(), parts, parts + sizeof parts);
-		return *this;
-	}
-
-	const std::vector<uint8_t> &all() const { return bytes; }
-
-private:
-	std::vector<uint8_t> bytes;
-};
-
 std::vector<uint8_t> update_then_rest(const void *update)
 {
-	return Code()
+	return MachineCode()
 		.add({0x53, 0x48, 0x83, 0xEC, 0x20})                   // push rbx; sub rsp, 32
 		.add({0x48, 0x89, 0xCB})                               // mov rbx, rcx
 		.add({0x48, 0xB8}).add_address(update)                 // mov rax, update

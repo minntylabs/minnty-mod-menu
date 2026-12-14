@@ -7,7 +7,7 @@
 namespace {
 
 constexpr DWORD kExecutable = PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
-constexpr int kCallLength = 5; // E8, then how far away the target is from the next instruction
+constexpr int kCallLength = 5; // E8 (or E9 for a jump), then how far away the target is from the next instruction
 
 bool matches(const uint8_t *code, const std::vector<int> &pattern)
 {
@@ -82,5 +82,26 @@ bool redirect_call(uint8_t *call, const uint8_t *target)
 	InterlockedExchange(reinterpret_cast<volatile LONG *>(call + 1), distance); // all at once
 	VirtualProtect(call + 1, sizeof distance, protection, &protection);
 	FlushInstructionCache(GetCurrentProcess(), call, kCallLength);
+	return true;
+}
+
+bool jump_instead(uint8_t *at, const uint8_t *target)
+{
+	const auto offset = reinterpret_cast<uintptr_t>(at) % sizeof(LONG64);
+	if (offset + kCallLength > sizeof(LONG64)) return false;
+	uint8_t *group = at - offset;
+	uint8_t bytes[sizeof(LONG64)];
+	std::memcpy(bytes, group, sizeof bytes);
+	const auto distance = static_cast<int32_t>(target - (at + kCallLength));
+	bytes[offset] = 0xE9;
+	std::memcpy(bytes + offset + 1, &distance, sizeof distance);
+	LONG64 changed;
+	std::memcpy(&changed, bytes, sizeof changed);
+
+	DWORD protection;
+	if (!VirtualProtect(group, sizeof changed, PAGE_EXECUTE_READWRITE, &protection)) return false;
+	InterlockedExchange64(reinterpret_cast<volatile LONG64 *>(group), changed);
+	VirtualProtect(group, sizeof changed, protection, &protection);
+	FlushInstructionCache(GetCurrentProcess(), group, sizeof changed);
 	return true;
 }

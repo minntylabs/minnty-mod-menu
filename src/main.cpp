@@ -18,13 +18,14 @@
 #include "player/super_jump.h"
 #include "player/super_run.h"
 #include "player/weapons.h"
+#include "repairs/self_radio_rest.h"
+#include "repairs/startup_freeze.h"
 #include "vehicle/adverts.h"
 #include "vehicle/auto_camera.h"
 #include "vehicle/bike_view.h"
 #include "vehicle/driving.h"
 #include "vehicle/protection.h"
 #include "vehicle/radio.h"
-#include "vehicle/self_radio_rest.h"
 #include "vehicle/showroom.h"
 #include "vehicle/spawner.h"
 #include "world/clock.h"
@@ -83,6 +84,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID)
 	{
 		if (!shv::load()) return FALSE;
 		remember_module(module);
+		repair_startup_freeze();
 		shv::registerScript(module, run);
 		shv::registerKeyboardHandler(on_key);
 	} else if (reason == DLL_PROCESS_DETACH && shv::unregisterScript)
