@@ -67,3 +67,13 @@ float crash_speed_loss()
 {
 	return read_number("KnockAside", "SpeedLoss", 10.0f, 50.0f) / 100.0f;
 }
+
+float chaos_strength()
+{
+	return read_number("ExtraChaos", "Strength", 4.0f, 10.0f);
+}
+
+float chaos_speed_loss()
+{
+	return read_number("ExtraChaos", "SpeedLoss", 2.0f, 50.0f) / 100.0f;
+}

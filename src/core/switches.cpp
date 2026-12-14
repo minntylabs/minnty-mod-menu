@@ -10,6 +10,7 @@ Switch *const all[] = {
 	&switches::playerInvincible, &switches::neverWanted, &switches::allWeapons,
 	&switches::startInSeat, &switches::vehicleInvincible, &switches::seatBelt,
 	&switches::jump, &switches::boost, &switches::knockAside,
+	&switches::extraChaos, &switches::laser,
 	&switches::selfRadioFirst, &switches::skipAdverts, &switches::autoCamera,
 };
 

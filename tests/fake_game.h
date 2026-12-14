@@ -27,6 +27,7 @@ struct Car
 	UINT64 model;
 	Vec position, velocity;
 	float engine = 1000;
+	bool dead = false;
 	bool touching = false; // the player's vehicle
 };
 
@@ -35,7 +36,8 @@ struct World
 	int inVehicle = 0;
 	int stars = 0;
 	bool airborne = false;
-	bool jumpButton = false, boostButton = false;
+	bool jumpButton = false, boostButton = false, laserButton = false;
+	int inLaser = 0; // the vehicle that a straight line meets, if any
 	float steering = 0;
 	int clock = 14 * 3600 + 30 * 60; // seconds
 	std::string weather, keptWeather;

@@ -47,6 +47,21 @@ struct Ramming
 	DWORD holdUntil = 0;
 } ramming;
 
+bool ramming_on()
+{
+	return switches::knockAside.on || switches::extraChaos.on;
+}
+
+float throw_strength()
+{
+	return switches::extraChaos.on ? chaos_strength() : ram_strength();
+}
+
+float speed_loss()
+{
+	return switches::extraChaos.on ? chaos_speed_loss() : crash_speed_loss();
+}
+
 std::vector<Vehicle> vehicles_near(Vehicle vehicle)
 {
 	static int all[kMaxVehicles];
@@ -92,7 +107,7 @@ float throw_aside(Vehicle vehicle, const Vector3 &course, Vehicle other)
 	Vector3 sideways = make_vector(-away.y, away.x, 0.0f);
 	if (course.x * away.y - course.y * away.x < 0.0f) sideways = sideways * -1.0f;
 
-	float force = closing * ram_strength();
+	float force = closing * throw_strength();
 	// Faster than the player's vehicle, or the two would meet again at once
 	Vector3 velocity = away * (std::max(dot(course, away), 0.0f) + force * kThrowAway) + sideways * (force * kThrowSideways);
 	float speed = length(velocity);
@@ -108,7 +123,7 @@ Vector3 slowed(const Vector3 &course, float closing)
 {
 	float speed = length(course);
 	if (speed < 0.1f) return course;
-	float loss = crash_speed_loss() * std::clamp(closing / speed, 1.0f, 2.0f);
+	float loss = speed_loss() * std::clamp(closing / speed, 1.0f, 2.0f);
 	return course * (1.0f - loss);
 }
 
@@ -126,9 +141,9 @@ void hold_course(Vehicle vehicle)
 void update_ramming(Vehicle vehicle)
 {
 	DWORD now = GetTickCount();
-	if (!switches::knockAside.on || vehicle != ramming.vehicle || now - ramming.lastUpdate > kStaleAfter)
+	if (!ramming_on() || vehicle != ramming.vehicle || now - ramming.lastUpdate > kStaleAfter)
 		ramming = Ramming();
-	if (!switches::knockAside.on || !vehicle) return;
+	if (!ramming_on() || !vehicle) return;
 	ramming.vehicle = vehicle;
 	ramming.lastUpdate = now;
 

@@ -119,7 +119,21 @@ void answer()
 	case 0xAC09CA973C564252: result[0] = strcmp(text_argument(0), "SHARED") == 0; break;
 	case 0x7B5280EBA9840C72: return_text("Shared Name"); break;
 	case 0x7F6DB52EEFC96DF8: result[0] = 1; break;                        // IS_THIS_MODEL_A_CAR
-	case 0xE2587F8CBBD87B1D: result[0] = world.boostButton; break;
+	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : world.boostButton; break;
+	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])); break; // IS_ENTITY_A_VEHICLE
+	case 0x5F9532F3B5CC2551: result[0] = car().dead; break;               // IS_ENTITY_DEAD
+	case 0xBA71116ADF5B514C: car().dead = true; break;                    // EXPLODE_VEHICLE
+	case 0xFB71170B7E76ACBA: result[0] = strcmp(text_argument(1), "headlight_l") == 0 ? 3 : 4; break;
+	case 0x44A8FCB8ED227738: return_vector(moved(position_of(static_cast<int>(arguments[0])), {arguments[1] == 3 ? -0.7f : 0.7f, 2, 0}, 1)); break;
+	case 0xA200EB1EE790F448: return_vector({0, -6, 2}); break;            // GET_FINAL_RENDERED_CAM_COORD
+	case 0x377906D8A31E5586: result[0] = 1; break;                        // a straight line
+	case 0x3D87450E15D98694:                                              // and what it met
+		result[0] = 2;
+		*reinterpret_cast<int *>(arguments[1]) = world.inLaser != 0;
+		write_vector(2, world.cars.count(world.inLaser) ? world.cars[world.inLaser].position : Vec{});
+		*reinterpret_cast<int *>(arguments[4]) = world.inLaser;
+		break;
+	case 0x8702416E512EC454: result[0] = 1; break;                        // HAS_NAMED_PTFX_ASSET_LOADED
 	case 0x91AEF906BCA88877: result[0] = world.jumpButton; break;
 	case 0x11E65974A982637C: return_float(world.steering); break;
 	case 0x15C40837039FFAF7: return_float(1 / 60.0f); break;              // GET_FRAME_TIME

@@ -216,6 +216,62 @@ void test_knocking_aside()
 	CHECK(world.cars[8].engine < 1000);
 }
 
+void test_extra_chaos()
+{
+	open_at(3);
+	choose(7);
+	press(VK_F9);
+	Sleep(300); // until the last collision is forgotten
+	drive_at(30);
+	world.cars[8] = {1, {0.5f, 4, 0}, {}};
+	frames(2);
+	world.cars[8].touching = true;
+	frames(1);
+	CHECK(speed(world.cars[8].velocity) > 55);
+	CHECK(std::fabs(world.cars[7].velocity.y - 29.4f) < 0.1f);
+	open_at(3);
+	choose(7); // off again
+	press(VK_F9);
+}
+
+// Whether every triangle drawn can be seen from the camera
+bool triangles_face_camera()
+{
+	for (const Arguments &each : calls[0xAC26716048436851])
+	{
+		float p[9];
+		for (int i = 0; i < 9; i++) p[i] = as_float(each[i]);
+		const Vec u = {p[3] - p[0], p[4] - p[1], p[5] - p[2]}, v = {p[6] - p[0], p[7] - p[1], p[8] - p[2]};
+		const Vec facing = {u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x};
+		if (facing.x * (0 - p[0]) + facing.y * (-6 - p[1]) + facing.z * (2 - p[2]) <= 0) return false;
+	}
+	return true;
+}
+
+void test_laser()
+{
+	auto triangles = [] { return calls[0xAC26716048436851].size(); };
+	auto explosions = [] { return calls[0xBA71116ADF5B514C].size(); };
+	drive_at(10);
+	world.cars[8] = {1, {0, 40, 0}, {}};
+	world.inLaser = 8;
+	world.laserButton = true;
+	frames(1);
+	CHECK(triangles() == 0 && !world.cars[8].dead); // may be a tap, for the headlights
+	Sleep(250);
+	frames(1);
+	CHECK(world.cars[8].dead && explosions() == 1); // once, though both beams meet it
+	CHECK(triangles() > 100 && triangles() < 1000 && triangles_face_camera());
+	frames(5);
+	CHECK(explosions() == 0 && triangles() > 0); // a wreck is left alone
+	world.inLaser = 0;
+	frames(1);
+	CHECK(triangles() > 100 && triangles() < 1000 && triangles_face_camera());
+	world.laserButton = false;
+	frames(1);
+	CHECK(triangles() == 0);
+}
+
 void test_rainy_ride()
 {
 	world.cars.clear();
@@ -322,6 +378,8 @@ extern "C" int run_tests()
 		test_jump_and_steering();
 		test_boost();
 		test_knocking_aside();
+		test_extra_chaos();
+		test_laser();
 		test_rainy_ride();
 		test_time_and_weather();
 		test_skipping_adverts(advertCode);

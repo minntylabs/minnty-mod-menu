@@ -56,6 +56,8 @@ On the keyboard:
 | | JUMP (D-PAD UP) | A long jump, as if off a ramp. Works in the air too, and the left stick steers until landing |
 | | BOOST WITH A | Holding it goes well beyond the normal top speed |
 | | KNOCK ASIDE | Other vehicles that are hit are thrown aside and dented, and the player loses little speed |
+| | EXTRA CHAOS | Like KNOCK ASIDE, whether that is on or not, but they are thrown much harder and the player loses hardly any speed. Off at first |
+| | LASER (HOLD D-PAD RIGHT) | Orange beams from the headlights that blow up any vehicle they touch. A tap still switches the headlights, but a convertible's roof can't be moved while this is on |
 | TIME | HOUR FORWARD, HOUR BACK, STOP THE CLOCK | |
 | WEATHER | KEEP THIS WEATHER | Stops the game from changing it |
 | MISC | NEXT RADIO TRACK | For Self Radio. Presses `=`, the game's own key for it |
@@ -63,14 +65,14 @@ On the keyboard:
 | | SKIP ADVERTS | Keeps adverts off Self Radio, when the game's Self Radio setting is Sequential or Random |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
 
-Jump, boost and knock aside work in cars and on motorbikes. On the keyboard, jump
-is the up arrow and boost is X.
+Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump
+is the up arrow, boost is X and the laser is H.
 
 Switches stay as they were left when the game restarts, in
 `MinntyModMenuSwitches.ini`; delete that to go back to the normal ones. STOP THE CLOCK
 and KEEP THIS WEATHER always start off.
 
-How the jump, boost and knock aside feel, and RAINY RIDE's motorbike, are set in
+How the jump, boost, knock aside and extra chaos feel, and RAINY RIDE's motorbike, are set in
 `MinntyModMenu.ini`, which can be changed while playing.
 
 ## Building

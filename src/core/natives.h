@@ -82,6 +82,10 @@ inline void GIVE_WEAPON_TO_PED(Ped ped, Hash weapon, int ammo, bool hidden, bool
 inline bool DOES_ENTITY_EXIST(Entity entity) { return detail::call<bool>(0x7239B21A38F536BA, entity); }
 inline bool IS_ENTITY_IN_AIR(Entity entity) { return detail::call<bool>(0x886E37EC497200B6, entity); }
 inline bool IS_ENTITY_TOUCHING_ENTITY(Entity entity, Entity other) { return detail::call<bool>(0x17FFC1B2BA35A494, entity, other); }
+inline bool IS_ENTITY_A_VEHICLE(Entity entity) { return detail::call<bool>(0x6AC7003FA6E5575E, entity); }
+inline bool IS_ENTITY_DEAD(Entity entity) { return detail::call<bool>(0x5F9532F3B5CC2551, entity, false); }
+inline int GET_ENTITY_BONE_INDEX_BY_NAME(Entity entity, const char *name) { return detail::call<int>(0xFB71170B7E76ACBA, entity, name); }
+inline Vector3 GET_WORLD_POSITION_OF_ENTITY_BONE(Entity entity, int bone) { return detail::call<Vector3>(0x44A8FCB8ED227738, entity, bone); }
 inline Hash GET_ENTITY_MODEL(Entity entity) { return detail::call<Hash>(0x9F47B058362C84B5, entity); }
 inline Vector3 GET_ENTITY_COORDS(Entity entity, bool alive) { return detail::call<Vector3>(0x3FEF770D40960D5A, entity, alive); }
 inline float GET_ENTITY_HEADING(Entity entity) { return detail::call<float>(0xE83D4F9BA2A38914, entity); }
@@ -122,6 +126,7 @@ inline void SET_VEHICLE_BODY_HEALTH(Vehicle vehicle, float health) { detail::cal
 inline float GET_VEHICLE_ENGINE_HEALTH(Vehicle vehicle) { return detail::call<float>(0xC45D23BAF168AAB8, vehicle); }
 inline void SET_VEHICLE_ENGINE_HEALTH(Vehicle vehicle, float health) { detail::call<void>(0x45F6D8EEF34ABEF1, vehicle, health); }
 inline void SET_VEHICLE_UNDRIVEABLE(Vehicle vehicle, bool on) { detail::call<void>(0x8ABA6AF54B942B95, vehicle, on); }
+inline void EXPLODE_VEHICLE(Vehicle vehicle, bool heard, bool unseen) { detail::call<void>(0xBA71116ADF5B514C, vehicle, heard, unseen); }
 inline float GET_VEHICLE_MODEL_ESTIMATED_MAX_SPEED(Hash model) { return detail::call<float>(0xF417C2502FFFED43, model); }
 inline int GET_VEHICLE_CLASS_FROM_NAME(Hash model) { return detail::call<int>(0xDEDF1C8BD47C2200, model); }
 inline const char *GET_DISPLAY_NAME_FROM_VEHICLE_MODEL(Hash model) { return detail::call<const char *>(0xB215AAC32D25D019, model); }
@@ -130,11 +135,34 @@ inline bool IS_THIS_MODEL_A_BIKE(Hash model) { return detail::call<bool>(0xB50C0
 inline bool IS_THIS_MODEL_A_QUADBIKE(Hash model) { return detail::call<bool>(0x39DAC362EE65FA28, model); }
 inline bool IS_THIS_MODEL_A_TRAIN(Hash model) { return detail::call<bool>(0xAB935175B22E822B, model); }
 
+// Finding what is in the way of a straight line
+inline int START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE(float x1, float y1, float z1, float x2, float y2, float z2, int kinds, Entity ignored, int options)
+{
+	return detail::call<int>(0x377906D8A31E5586, x1, y1, z1, x2, y2, z2, kinds, ignored, options);
+}
+inline int GET_SHAPE_TEST_RESULT(int test, int *hit, Vector3 *where, Vector3 *facing, Entity *entity) { return detail::call<int>(0x3D87450E15D98694, test, hit, where, facing, entity); }
+
+// Shapes, lights and particles in the world
+// The triangle is only seen from the side that (b - a) x (c - a) points to.
+inline void DRAW_POLY(const Vector3 &a, const Vector3 &b, const Vector3 &c, int red, int green, int blue, int alpha)
+{
+	detail::call<void>(0xAC26716048436851, a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, red, green, blue, alpha);
+}
+inline void DRAW_LIGHT_WITH_RANGE(float x, float y, float z, int r, int g, int b, float range, float brightness) { detail::call<void>(0xF2A1B2771A01DBD4, x, y, z, r, g, b, range, brightness); }
+inline void REQUEST_NAMED_PTFX_ASSET(const char *asset) { detail::call<void>(0xB80D8756B4668AB6, asset); }
+inline bool HAS_NAMED_PTFX_ASSET_LOADED(const char *asset) { return detail::call<bool>(0x8702416E512EC454, asset); }
+inline void USE_PARTICLE_FX_ASSET(const char *asset) { detail::call<void>(0x6C38AF3693A69A91, asset); }
+inline void START_PARTICLE_FX_NON_LOOPED_AT_COORD(const char *effect, float x, float y, float z, float scale)
+{
+	detail::call<void>(0x25129531F77B9ED3, effect, x, y, z, 0.0f, 0.0f, 0.0f, scale, false, false, false);
+}
+
 // Controls and camera
 inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detail::call<void>(0xFE99B66D079CF6BC, group, control, disable); }
 inline bool IS_DISABLED_CONTROL_PRESSED(int group, int control) { return detail::call<bool>(0xE2587F8CBBD87B1D, group, control); }
 inline bool IS_DISABLED_CONTROL_JUST_PRESSED(int group, int control) { return detail::call<bool>(0x91AEF906BCA88877, group, control); }
 inline float GET_DISABLED_CONTROL_NORMAL(int group, int control) { return detail::call<float>(0x11E65974A982637C, group, control); }
+inline Vector3 GET_FINAL_RENDERED_CAM_COORD() { return detail::call<Vector3>(0xA200EB1EE790F448); }
 inline void SET_CAM_VIEW_MODE_FOR_CONTEXT(int situation, int view) { detail::call<void>(0x2A2173E46DAECD12, situation, view); }
 
 // Radio and sound

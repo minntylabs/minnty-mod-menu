@@ -71,6 +71,8 @@ Page vehicle_page(Menu &menu)
 		switch_item(switches::jump),
 		switch_item(switches::boost),
 		switch_item(switches::knockAside),
+		switch_item(switches::extraChaos),
+		switch_item(switches::laser),
 	}};
 }
 

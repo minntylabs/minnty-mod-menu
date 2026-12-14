@@ -18,6 +18,11 @@ inline Vector3 operator+(const Vector3 &a, const Vector3 &b) { return make_vecto
 inline Vector3 operator-(const Vector3 &a, const Vector3 &b) { return make_vector(a.x - b.x, a.y - b.y, a.z - b.z); }
 inline Vector3 operator*(const Vector3 &a, float by) { return make_vector(a.x * by, a.y * by, a.z * by); }
 inline float dot(const Vector3 &a, const Vector3 &b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+// At right angles to both
+inline Vector3 cross(const Vector3 &a, const Vector3 &b)
+{
+	return make_vector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+}
 inline float length(const Vector3 &a) { return std::sqrt(dot(a, a)); }
 inline Vector3 level(const Vector3 &a) { return make_vector(a.x, a.y, 0.0f); }
 
