@@ -47,8 +47,8 @@ void clear_flag()
 
 void update_adverts()
 {
-	if (switches::skipAdverts.on == skipping) return;
-	skipping = switches::skipAdverts.on;
+	if (active(switches::skipAdverts) == skipping) return;
+	skipping = active(switches::skipAdverts);
 	if (!searched)
 	{
 		searched = true;

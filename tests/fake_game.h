@@ -52,6 +52,8 @@ struct World
 	bool vehicleRadio = false, phoneRadio = false, cutscene = false;
 	std::string station; // on the radio
 	bool modelsLoad = true;
+	bool ownCamera = false; // rather than the game's
+	std::map<int, bool> frozen;
 	int nextCar = 100;
 };
 

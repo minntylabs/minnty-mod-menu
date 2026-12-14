@@ -28,7 +28,7 @@ void set_view(int situation, int view)
 
 void update_auto_camera()
 {
-	if (!switches::autoCamera.on)
+	if (!active(switches::autoCamera))
 	{
 		place = Place::Unknown;
 		return;

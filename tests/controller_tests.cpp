@@ -90,6 +90,11 @@ void test_controller()
 	CHECK(tap(kX) == 0 && tap(kStart) == 0);
 	CHECK(game_reads().Gamepad.sThumbLX == 1234);
 
+	// Start and A is the preview button, not A: here there is nothing to preview
+	CHECK(start_and(kA) == 0);
+	frames(1);
+	CHECK(shows("NEVER WANTED") && world.stars == 0);
+
 	// B goes back, then closes, and only then is the game's again
 	CHECK(hold(kB) == 0 && hold(0) == 0);
 	CHECK(shows("MINNTY MOD MENU"));

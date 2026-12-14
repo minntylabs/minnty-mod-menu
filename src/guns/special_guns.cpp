@@ -38,6 +38,6 @@ void update_special_guns()
 	const Ped player = native::PLAYER_PED_ID();
 	const bool able = native::IS_PLAYER_CONTROL_ON(native::PLAYER_ID()) && !native::IS_ENTITY_DEAD(player);
 	const Hash gun = able ? native::GET_SELECTED_PED_WEAPON(player) : 0;
-	if (switches::laserGun.on && gun == kUnholyHellbringer) update_laser_gun(player);
-	if (switches::levitatingGun.on && gun == kUpNAtomizer) update_levitating_gun(player, gun);
+	if (active(switches::laserGun) && gun == kUnholyHellbringer) update_laser_gun(player);
+	if (active(switches::levitatingGun) && gun == kUpNAtomizer) update_levitating_gun(player, gun);
 }

@@ -50,18 +50,18 @@ VehicleButtons read_vehicle_buttons(bool driving, bool steerInAir)
 	VehicleButtons buttons;
 	if (!driving || !native::IS_PLAYER_CONTROL_ON(native::PLAYER_ID())) return buttons;
 
-	if (switches::jump.on)
+	if (active(switches::jump))
 	{
 		disable(kPhone);
 		buttons.jumpPressed = native::IS_DISABLED_CONTROL_JUST_PRESSED(kPlayerControls, kPhone);
 	}
-	if (switches::boost.on)
+	if (active(switches::boost))
 	{
 		disable(kDuck);
 		disable(kPhoneSelect);
 		buttons.boostHeld = native::IS_DISABLED_CONTROL_PRESSED(kPlayerControls, kDuck);
 	}
-	if (switches::laser.on) buttons.laserHeld = laser_held();
+	if (active(switches::laser)) buttons.laserHeld = laser_held();
 	if (steerInAir)
 	{
 		for (int control : {kSteer, kSteerLeft, kSteerRight}) disable(control);

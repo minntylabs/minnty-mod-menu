@@ -42,33 +42,30 @@ void Menu::update()
 	}
 	pressed(Key::Open); // does nothing while open, nor later
 	handle_keys();
-	if (is_open()) draw();
+	if (!is_open()) return;
+	if (pages.back().whileShown) pages.back().whileShown();
+	draw();
 }
 
 void Menu::handle_keys()
 {
-	const int screenful = kRowsShown - 1; // one row stays in view
-	if (pressed_or_repeating(Key::Up)) move(-1, true);
-	if (pressed_or_repeating(Key::Down)) move(1, true);
-	if (pages.back().longList)
-	{
-		if (pressed_or_repeating(Key::Left)) move(-screenful, false);
-		if (pressed_or_repeating(Key::Right)) move(screenful, false);
-	}
-	else if (pages.back().items[pages.back().selected].adjust)
+	if (pressed_or_repeating(Key::Up)) move(-1);
+	if (pressed_or_repeating(Key::Down)) move(1);
+	if (pages.back().items[pages.back().selected].adjust)
 	{
 		if (pressed_or_repeating(Key::Left)) adjust(-1);
 		if (pressed_or_repeating(Key::Right)) adjust(1);
 	}
 	else
 	{
-		// Not to be acted on later, on reaching an item that can be adjusted
-		pressed(Key::Left);
-		pressed(Key::Right);
+		if (pressed(Key::Left) && pages.size() > 1) go_back();
+		if (pressed(Key::Right)) choose();
 	}
 	if (pressed(Key::Back) && pages.size() > 1) go_back();
 	if (pressed(Key::BackOrClose)) go_back();
-	if (!pages.empty() && pressed(Key::Select)) choose();
+	if (pages.empty()) return;
+	if (pressed(Key::Select)) choose();
+	if (pressed(Key::Preview)) preview();
 }
 
 void Menu::go_back()
@@ -77,12 +74,11 @@ void Menu::go_back()
 	pages.pop_back();
 }
 
-void Menu::move(int by, bool wrap)
+void Menu::move(int by)
 {
 	Page &page = pages.back();
 	const int count = static_cast<int>(page.items.size());
-	const int wanted = page.selected + by;
-	page.selected = wrap ? (wanted + count) % count : std::clamp(wanted, 0, count - 1);
+	page.selected = (page.selected + by + count) % count;
 	page.top = std::clamp(page.top, std::max(page.selected - kRowsShown + 1, 0), page.selected);
 	play_sound("NAV_UP_DOWN");
 }
@@ -102,6 +98,15 @@ void Menu::choose()
 	action();
 }
 
+void Menu::preview()
+{
+	const Page &page = pages.back();
+	std::function<void()> action = page.items[page.selected].preview; // a copy, as above
+	if (!action) return;
+	play_sound("SELECT");
+	action();
+}
+
 void Menu::draw() const
 {
 	const Page &page = pages.back();
@@ -112,10 +117,11 @@ void Menu::draw() const
 		const Item &item = page.items[i];
 		const std::string label = item.changingLabel ? item.changingLabel() : item.label;
 		if (item.shown)
-			rows.push_back({label, item.shown->on ? "ON" : "OFF", !item.shown->on});
+			rows.push_back({label, item.shown->on ? "ON" : "OFF", !active(*item.shown)});
 		else
 			rows.push_back({label, item.value ? item.value() : ""});
 	}
 	const std::string position = page.longList ? std::to_string(page.selected + 1) + " / " + std::to_string(count) : "";
 	draw_page(page.title, position, rows, page.selected - page.top, page.longList);
+	if (!page.hint.empty()) draw_hint(page.hint, page.longList);
 }

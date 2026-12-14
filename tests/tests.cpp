@@ -128,7 +128,6 @@ void test_spawning()
 	save_drawing("types");
 	press(VK_NUMPAD5);
 	frames(1);
-	press(VK_NUMPAD6);
 	save_drawing("list");
 	world.modelsLoad = false;
 	press(VK_NUMPAD5);
@@ -154,6 +153,109 @@ void test_spawning()
 	press(VK_NUMPAD5);
 	frames(2);
 	CHECK(world.cars.size() == 3 && world.inVehicle == 101);
+	press(VK_F9);
+}
+
+void test_left_and_right()
+{
+	press(VK_F9);
+	press(VK_F4);
+	press(VK_NUMPAD4); // does nothing in the main menu
+	CHECK(shows("MINNTY MOD MENU"));
+	for (int i = 0; i < 3; i++) press(VK_NUMPAD2);
+	press(VK_NUMPAD6);
+	CHECK(shows("START IN DRIVER'S SEAT"));
+	press(VK_NUMPAD6);
+	CHECK(shows("COMPACTS"));
+	press(VK_NUMPAD4);
+	press(VK_NUMPAD4);
+	CHECK(shows("MINNTY MOD MENU"));
+	press(VK_F9);
+}
+
+// Vehicles made by the menu. The player can also be in that list, once moved.
+std::vector<Car> spawned()
+{
+	std::vector<Car> found;
+	for (const auto &each : world.cars)
+		if (each.first != kPlayerPed) found.push_back(each.second);
+	return found;
+}
+
+void test_preview()
+{
+	world.cars.clear();
+	world.inVehicle = 0;
+	open_at(3);
+	choose(0);
+	press(VK_NUMPAD9); // nothing to preview here
+	CHECK(shows("COMPACTS") && !shows("SPAWN IT"));
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(shows("PREVIEW: START + A, or number pad 9"));
+	world.modelsLoad = false;
+	press(VK_NUMPAD9);
+	frames(1);
+	CHECK(shows("SPAWN IT") && spawned().empty() && !world.ownCamera);
+	world.modelsLoad = true;
+	frames(2);
+	CHECK(spawned().size() == 1 && world.ownCamera && world.frozen[kPlayerPed]);
+	CHECK(spawned().back().position.z > 300);
+	CHECK(calls[0xAC26716048436851].size() == 4); // the black wall
+	save_drawing("preview");
+	press(VK_NUMPAD4);
+	frames(1);
+	CHECK(spawned().empty() && !world.ownCamera && !world.frozen[kPlayerPed]);
+	CHECK(shows("PREVIEW: START + A, or number pad 9"));
+
+	// Closing the whole menu ends it too
+	press(VK_NUMPAD9);
+	frames(2);
+	CHECK(world.ownCamera);
+	press(VK_F9);
+	frames(1);
+	CHECK(spawned().empty() && !world.ownCamera && !world.frozen[kPlayerPed]);
+
+	// Spawning from it, on the ground. Then a cutscene takes the screen back.
+	open_at(3);
+	choose(0);
+	press(VK_NUMPAD5);
+	frames(1);
+	press(VK_NUMPAD9);
+	frames(2);
+	press(VK_NUMPAD6);
+	frames(2);
+	CHECK(spawned().size() == 1 && spawned().back().position.z < 10 && !world.ownCamera);
+	press(VK_NUMPAD9);
+	frames(2);
+	CHECK(world.ownCamera);
+	world.cutscene = true;
+	frames(2);
+	CHECK(!world.ownCamera && spawned().size() == 1);
+	world.cutscene = false;
+	press(VK_F9);
+	world.cars.clear();
+	world.inVehicle = 0;
+}
+
+void test_all_cheats()
+{
+	constexpr UINT64 kInvincible = 0x239528EACDC3E7DE;
+	press(VK_F9);
+	press(VK_F4);
+	press(VK_NUMPAD8); // around to the last
+	press(VK_NUMPAD5);
+	CHECK(shows("ALL CHEATS") && shows("OFF"));
+	CHECK(calls[kInvincible].size() == 1 && !(calls[kInvincible][0][1] & 1)); // undone
+	save_drawing("main");
+	world.weapons.clear();
+	Sleep(2100);
+	frames(2);
+	CHECK(world.weapons.empty() && calls[kInvincible].empty());
+	press(VK_NUMPAD5);
+	frames(1);
+	CHECK(calls[kInvincible].size() == 1 && (calls[kInvincible][0][1] & 1));
+	CHECK(world.weapons.size() > 90);
 	press(VK_F9);
 }
 
@@ -730,7 +832,7 @@ void test_preset_rides()
 	frames(1);
 	CHECK(shows("1 AM"));
 	choose(1); // the weather
-	for (int i = 0; i < 20; i++) press(VK_NUMPAD4); // to the top
+	for (int i = 0; i < 7; i++) press(VK_NUMPAD8); // from RAIN to the top
 	press(VK_NUMPAD5);
 	frames(1);
 	CHECK(shows("NO CHANGE"));
@@ -917,6 +1019,9 @@ extern "C" int run_tests()
 		test_player_and_police();
 		test_weapons();
 		test_spawning();
+		test_left_and_right();
+		test_preview();
+		test_all_cheats();
 		test_vehicle_protection();
 		test_jump_and_steering();
 		test_boost();

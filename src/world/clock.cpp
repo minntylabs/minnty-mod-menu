@@ -57,5 +57,5 @@ void go_to_next(int hour)
 
 void update_clock()
 {
-	stopped.update(switches::stopClock.on, [](bool on) { native::PAUSE_CLOCK(on); });
+	stopped.update(active(switches::stopClock), [](bool on) { native::PAUSE_CLOCK(on); });
 }

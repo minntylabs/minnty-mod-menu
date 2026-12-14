@@ -6,7 +6,7 @@
 
 #include <windows.h>
 
-enum class Key { Open, Close, Up, Down, Left, Right, Select, Back, BackOrClose, Count };
+enum class Key { Open, Close, Up, Down, Left, Right, Select, Preview, Back, BackOrClose, Count };
 
 // Script Hook V calls this, on a different thread from everything else.
 void on_key(DWORD code, WORD repeats, BYTE scanCode, BOOL extended, BOOL withAlt, BOOL wasDown, BOOL isUp);

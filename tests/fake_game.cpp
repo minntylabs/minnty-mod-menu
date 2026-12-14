@@ -114,6 +114,13 @@ void answer()
 		result[0] = world.nextCar;
 		world.cars[world.nextCar++] = {arguments[0], argument_vector(1), {}};
 		break;
+	case 0xEA386986E786A54F:                                              // DELETE_VEHICLE
+		world.cars.erase(*reinterpret_cast<int *>(arguments[0]));
+		*reinterpret_cast<int *>(arguments[0]) = 0;
+		break;
+	case 0xB51194800B257161: result[0] = 55; break;                       // CREATE_CAM_WITH_PARAMS
+	case 0x07E5B515DB0636FC: world.ownCamera = arguments[0] & 1; break;   // RENDER_SCRIPT_CAMS
+	case 0x428CA6DBD1094446: world.frozen[static_cast<int>(arguments[0])] = arguments[1] & 1; break;
 	case 0x629BFA74418D6239: *reinterpret_cast<int *>(arguments[0]) = 0; break;
 	case 0xF271147EB7B40F12: return_float(1000); break;
 	case 0xC45D23BAF168AAB8: return_float(car().engine); break;

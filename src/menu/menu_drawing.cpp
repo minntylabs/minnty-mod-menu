@@ -36,6 +36,7 @@ constexpr float kBorder = 2.0f, kPadding = 6.0f, kTextInset = 10.0f;
 constexpr float kTitleHeight = 42.0f, kRule = 1.5f;
 // Eighteen rows, the most any menu has, just fit on the screen.
 constexpr float kRowHeight = 34.5f, kPageWidth = 360.0f, kLongListWidth = 430.0f;
+constexpr float kHintGap = 12.0f, kHintWidth = 440.0f;
 constexpr Box kMessageBox = {490.0f, 630.0f, 500.0f, 44.0f};
 
 void draw_box(const Box &box, Colour colour)
@@ -103,6 +104,14 @@ void draw_page(const std::string &title, const std::string &note, const std::vec
 		Colour on = highlighted ? kBlack : kLightBlue, off = highlighted ? kOffHighlighted : kOff;
 		draw_text(rows[i].value, row, kTextFont, rows[i].faint ? off : on, Align::Right);
 	}
+}
+
+void draw_hint(const std::string &text, bool longList)
+{
+	const float pageWidth = (longList ? kLongListWidth : kPageWidth) + 2 * (kPadding + kBorder);
+	const Box box = {kPanelLeft + pageWidth + kHintGap, kPanelTop, kHintWidth, kTitleHeight + 2 * kBorder};
+	draw_box(box, kPanel);
+	draw_text(text, box, kTextFont, kLightBlue, Align::Centre);
 }
 
 void draw_message(const std::string &text)

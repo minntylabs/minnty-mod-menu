@@ -60,7 +60,7 @@ void set_foot_station(const std::string &name)
 void update_foot_radio()
 {
 	const bool inVehicle = own_radio_in_vehicle();
-	const bool wanted = switches::alwaysOnRadio.on && !inVehicle && !native::IS_CUTSCENE_PLAYING();
+	const bool wanted = active(switches::alwaysOnRadio) && !inVehicle && !native::IS_CUTSCENE_PLAYING();
 	if (wanted != playing)
 	{
 		play(wanted);

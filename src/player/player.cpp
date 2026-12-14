@@ -4,6 +4,7 @@
 #include "core/switches.h"
 #include "core/while_on.h"
 #include "menu/message.h"
+#include "vehicle/showroom.h"
 
 #include <string>
 
@@ -32,6 +33,6 @@ void lose_a_star()
 void update_player()
 {
 	Player player = native::PLAYER_ID();
-	invincible.update(switches::playerInvincible.on, [player](bool on) { native::SET_PLAYER_INVINCIBLE(player, on); });
-	if (switches::neverWanted.on && native::GET_PLAYER_WANTED_LEVEL(player) > 0) native::CLEAR_PLAYER_WANTED_LEVEL(player);
+	invincible.update(active(switches::playerInvincible) || showroom_open(), [player](bool on) { native::SET_PLAYER_INVINCIBLE(player, on); });
+	if (active(switches::neverWanted) && native::GET_PLAYER_WANTED_LEVEL(player) > 0) native::CLEAR_PLAYER_WANTED_LEVEL(player);
 }

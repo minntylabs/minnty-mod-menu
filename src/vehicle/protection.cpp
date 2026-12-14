@@ -3,6 +3,7 @@
 #include "core/natives.h"
 #include "core/switches.h"
 #include "core/while_on.h"
+#include "vehicle/showroom.h"
 
 namespace {
 
@@ -24,7 +25,7 @@ void protect(Vehicle vehicle, bool on)
 // Only the vehicle the player is in: the last one becomes ordinary again.
 void update_vehicle(Ped ped)
 {
-	Vehicle vehicle = switches::vehicleInvincible.on && native::IS_PED_IN_ANY_VEHICLE(ped, false)
+	Vehicle vehicle = (active(switches::vehicleInvincible) || showroom_open()) && native::IS_PED_IN_ANY_VEHICLE(ped, false)
 		? native::GET_VEHICLE_PED_IS_IN(ped, false) : 0;
 	if (protectedVehicle && protectedVehicle != vehicle && native::DOES_ENTITY_EXIST(protectedVehicle))
 		protect(protectedVehicle, false);
@@ -38,7 +39,7 @@ void update_protection()
 {
 	Ped ped = native::PLAYER_PED_ID();
 	update_vehicle(ped);
-	seatBelt.update(switches::seatBelt.on, [ped](bool on) {
+	seatBelt.update(active(switches::seatBelt), [ped](bool on) {
 		native::SET_PED_CONFIG_FLAG(ped, kCanFlyThroughWindscreen, !on);
 		native::SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(ped, on ? kNeverKnockedOff : kKnockedOffNormally);
 	});

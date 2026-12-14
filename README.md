@@ -20,8 +20,10 @@ With an Xbox controller, or one that Windows treats as one:
 | Buttons | |
 |---|---|
 | Hold Start, press Back | open the menu, or close it from anywhere in it |
-| D-pad, A | move and choose |
-| B | back; closes the main menu |
+| D-pad up and down | move |
+| A, or D-pad right | choose |
+| B, or D-pad left | back. B also closes the main menu |
+| Hold Start, press A | in a list of vehicles, preview the highlighted one |
 | Hold Start, press D-pad right | next Self Radio track |
 | Hold Start, press D-pad up or down | the game's volume, as in Windows' volume mixer |
 
@@ -35,9 +37,11 @@ On the keyboard:
 | F4 | open the menu |
 | F9 | close it, from anywhere in it |
 | Number pad 8 and 2 | up and down |
-| Number pad 4 and 6 | a screenful up and down in a long list |
-| Number pad 5 | choose |
-| Backspace or number pad 0 | back; does nothing in the main menu |
+| Number pad 5 or 6 | choose |
+| Number pad 9 | in a list of vehicles, preview the highlighted one |
+| Backspace, number pad 0 or 4 | back; does nothing in the main menu |
+
+On a colour, a volume or the radio station, left and right change it instead.
 
 ## What is in it
 
@@ -57,6 +61,7 @@ On the keyboard:
 | | EQUIP LASER GUN, EQUIP LEVITATING GUN | Puts the Hellbringer or the Up-n-Atomizer in the player's hands. Only on foot |
 | | LASER COLOUR, LASER VOLUME | The same as in VEHICLE, and for both lasers |
 | VEHICLE | SPAWN A VEHICLE | By type, then by the name used in the game |
+| | (preview) | Shows a vehicle turning on a black background, before spawning it or choosing it for a preset ride. The player is held still and can't be hurt meanwhile |
 | | START IN DRIVER'S SEAT | Puts the player straight into a spawned vehicle |
 | | INVINCIBLE | The vehicle the player is in |
 | | SEAT BELT | The player can't be thrown out, or off a motorbike |
@@ -75,6 +80,7 @@ On the keyboard:
 | | ALWAYS-ON RADIO | The radio also plays on foot, and in vehicles without one. It carries on with the station last heard in a vehicle, or Self Radio if there is none. Silent in cutscenes. Off at first |
 | | STATION | The radio station, in a vehicle or with ALWAYS-ON RADIO on foot. D-pad left and right, or number pad 4 and 6, change it |
 | | AUTO CAMERA | First person in vehicles, the closest third person view on foot |
+| ALL CHEATS | | Off, nothing above that is on or off does anything, except START IN DRIVER'S SEAT, and the game plays normally. Each remembers its setting for when this is on again. Things done once, such as spawning a vehicle, still work |
 
 Jump, boost, knock aside, extra chaos and the laser work in cars and on motorbikes. On the keyboard, jump
 is the up arrow, boost is X and the laser is H. The super jump is the space bar, steered with W, A, S and D, and the super run is left Shift.
@@ -106,7 +112,8 @@ then draws the menu's pages as pictures.
 | `tests/` | The tests |
 
 To add an option that is on or off: add it to `switches.h` and to the list in
-`switches.cpp`, put it on a page in `pages.cpp`, and check it where it matters.
+`switches.cpp`, put it on a page in `pages.cpp`, and check it with `active()` where it
+matters, so that ALL CHEATS can turn it off.
 
 Worth knowing:
 

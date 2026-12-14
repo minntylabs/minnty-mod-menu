@@ -38,7 +38,7 @@ Vector3 place_in_front(Ped ped, Hash model)
 void create(Hash model)
 {
 	Ped ped = native::PLAYER_PED_ID();
-	const bool seated = switches::startInSeat.on;
+	const bool seated = active(switches::startInSeat);
 	const bool onFoot = !native::IS_PED_IN_ANY_VEHICLE(ped, false);
 	// Around the player if they are to sit in it, as there is sure to be room
 	Vector3 place = seated && onFoot ? native::GET_ENTITY_COORDS(ped, false) : place_in_front(ped, model);

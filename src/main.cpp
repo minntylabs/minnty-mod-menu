@@ -22,6 +22,7 @@
 #include "vehicle/driving.h"
 #include "vehicle/protection.h"
 #include "vehicle/radio.h"
+#include "vehicle/showroom.h"
 #include "vehicle/spawner.h"
 #include "world/clock.h"
 #include "world/preset_rides.h"
@@ -40,16 +41,24 @@ static void run()
 	{
 		menu.update();
 		update_controller(menu.is_open());
+		update_showroom(); // before anything that it stands in the way of
 		update_spawner();
 		update_player();
-		update_super_jump();
-		update_super_run();
+		const bool playing = !showroom_open();
+		if (playing)
+		{
+			update_super_jump();
+			update_super_run();
+		}
 		update_fall_protection();
 		update_weapons();
 		update_protection();
 		update_throwing();
-		update_driving();
-		update_special_guns();
+		if (playing)
+		{
+			update_driving();
+			update_special_guns();
+		}
 		update_laser(); // after everything that fires it
 		update_adverts();
 		update_radio();

@@ -72,14 +72,14 @@ void update_default_station()
 	if (entering != tuning.entering)
 	{
 		tuning.entering = entering;
-		if (entering && switches::selfRadioFirst.on && self_radio_available()) preset_vehicle(entering);
+		if (entering && active(switches::selfRadioFirst) && self_radio_available()) preset_vehicle(entering);
 	}
 
 	Vehicle vehicle = current_vehicle();
 	if (vehicle != tuning.vehicle)
 	{
 		tuning.vehicle = vehicle;
-		tuning.pending = vehicle && switches::selfRadioFirst.on && self_radio_available();
+		tuning.pending = vehicle && active(switches::selfRadioFirst) && self_radio_available();
 		tuning.wasTuned = false;
 		tuning.nextCheck = now;
 		tuning.giveUp = now + kGiveUpAfter;
@@ -88,7 +88,7 @@ void update_default_station()
 
 	if (!tuning.pending || now < tuning.nextCheck) return;
 	tuning.nextCheck = now + kCheckEvery;
-	if (!switches::selfRadioFirst.on || now >= tuning.giveUp)
+	if (!active(switches::selfRadioFirst) || now >= tuning.giveUp)
 	{
 		tuning.pending = false;
 		return;

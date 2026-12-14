@@ -49,17 +49,17 @@ struct Ramming
 
 bool ramming_on()
 {
-	return switches::knockAside.on || switches::extraChaos.on;
+	return active(switches::knockAside) || active(switches::extraChaos);
 }
 
 float throw_strength()
 {
-	return switches::extraChaos.on ? chaos_strength() : ram_strength();
+	return active(switches::extraChaos) ? chaos_strength() : ram_strength();
 }
 
 float speed_loss()
 {
-	return switches::extraChaos.on ? chaos_speed_loss() : crash_speed_loss();
+	return active(switches::extraChaos) ? chaos_speed_loss() : crash_speed_loss();
 }
 
 Vector3 earlier_velocity(Vehicle vehicle)

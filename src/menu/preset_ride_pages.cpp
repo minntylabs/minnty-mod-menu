@@ -13,7 +13,7 @@ Page vehicle_page(Menu &menu, int index)
 		presetRides[index].vehicle = vehicle;
 		save_preset_ride(index);
 	};
-	Page page = vehicle_types_page(menu, "VEHICLE", [&menu, set](Hash vehicle) {
+	Page page = vehicle_types_page(menu, "VEHICLE", "CHOOSE IT", [&menu, set](Hash vehicle) {
 		set(vehicle);
 		menu.leave(2);
 	});

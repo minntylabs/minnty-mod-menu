@@ -44,7 +44,7 @@ void give_all_weapons()
 void update_weapons()
 {
 	DWORD now = GetTickCount();
-	if (!switches::allWeapons.on || now < nextCheck) return;
+	if (!active(switches::allWeapons) || now < nextCheck) return;
 	nextCheck = now + kCheckEvery;
 	give(true);
 }

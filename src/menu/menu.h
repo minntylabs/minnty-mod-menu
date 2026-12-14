@@ -16,15 +16,18 @@ struct Item
 	std::function<std::string()> value = nullptr; // or else this, if any
 	std::function<void(int)> adjust = nullptr; // for left and right: -1 or 1
 	std::function<std::string()> changingLabel = nullptr; // instead of `label`, if any
+	std::function<void()> preview = nullptr; // for the preview button, if any
 };
 
 struct Page
 {
 	std::string title;
 	std::vector<Item> items; // at least one
-	bool longList = false;   // wider, with the position in the title, and left and right move a screenful
+	bool longList = false;   // wider, with the position in the title
 	int selected = 0;
 	int top = 0; // the first item on the screen
+	std::string hint = ""; // shown beside the page, if any
+	std::function<void()> whileShown = nullptr; // called every frame that it is showing
 };
 
 class Menu
@@ -47,9 +50,10 @@ public:
 private:
 	void handle_keys();
 	void go_back();
-	void move(int by, bool wrap);
+	void move(int by);
 	void adjust(int direction);
 	void choose();
+	void preview();
 	void draw() const;
 
 	std::function<Page()> makeMainPage;

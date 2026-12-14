@@ -63,6 +63,7 @@ inline int GET_PLAYER_WANTED_LEVEL(Player player) { return detail::call<int>(0xE
 inline void SET_PLAYER_WANTED_LEVEL(Player player, int stars, bool notInMissions) { detail::call<void>(0x39FF19C64EF7DA5B, player, stars, notInMissions); }
 inline void SET_PLAYER_WANTED_LEVEL_NOW(Player player, bool notInMissions) { detail::call<void>(0xE0A7D1E497FFCD6F, player, notInMissions); }
 inline void CLEAR_PLAYER_WANTED_LEVEL(Player player) { detail::call<void>(0xB302540597885499, player); }
+inline void SET_POLICE_IGNORE_PLAYER(Player player, bool ignore) { detail::call<void>(0x32C62AA929C2DA6A, player, ignore); }
 inline void RESET_PLAYER_STAMINA(Player player) { detail::call<void>(0xA6F312FCCE9C1DFE, player); }
 
 // People
@@ -136,6 +137,8 @@ inline void SET_ENTITY_HEADING(Entity entity, float heading) { detail::call<void
 inline Vector3 GET_ENTITY_FORWARD_VECTOR(Entity entity) { return detail::call<Vector3>(0x0A794A5A57F8DF91, entity); }
 inline Vector3 GET_ENTITY_VELOCITY(Entity entity) { return detail::call<Vector3>(0x4805D2B1D8CF94A9, entity); }
 inline void SET_ENTITY_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x1C99BB7B6E96D16F, entity, x, y, z); }
+inline void FREEZE_ENTITY_POSITION(Entity entity, bool frozen) { detail::call<void>(0x428CA6DBD1094446, entity, frozen); }
+inline void SET_ENTITY_COLLISION(Entity entity, bool on) { detail::call<void>(0x1A9205C1B9EE827F, entity, on, false); }
 inline void ACTIVATE_PHYSICS(Entity entity) { detail::call<void>(0x710311ADF0E20730, entity); }
 inline Vector3 GET_ENTITY_ROTATION_VELOCITY(Entity entity) { return detail::call<Vector3>(0x213B91045D09B983, entity); }
 inline void SET_ENTITY_ANGULAR_VELOCITY(Entity entity, float x, float y, float z) { detail::call<void>(0x8339643499D1222E, entity, x, y, z); }
@@ -158,6 +161,7 @@ inline void GET_MODEL_DIMENSIONS(Hash model, Vector3 *low, Vector3 *high) { deta
 // Vehicles
 inline Vehicle CREATE_VEHICLE(Hash model, float x, float y, float z, float heading) { return detail::call<Vehicle>(0xAF35D0D2583051B0, model, x, y, z, heading, false, false, false); }
 inline void SET_VEHICLE_AS_NO_LONGER_NEEDED(Vehicle *vehicle) { detail::call<void>(0x629BFA74418D6239, vehicle); }
+inline void DELETE_VEHICLE(Vehicle *vehicle) { detail::call<void>(0xEA386986E786A54F, vehicle); }
 inline bool SET_VEHICLE_ON_GROUND_PROPERLY(Vehicle vehicle) { return detail::call<bool>(0x49733E92263139D1, vehicle, 5.0f); }
 inline void SET_VEHICLE_ENGINE_ON(Vehicle vehicle, bool on, bool atOnce, bool noAutoStart) { detail::call<void>(0x2497C4717C8B881E, vehicle, on, atOnce, noAutoStart); }
 inline void SET_VEHICLE_DIRT_LEVEL(Vehicle vehicle, float dirt) { detail::call<void>(0x79D3B596FE44EE8B, vehicle, dirt); }
@@ -211,6 +215,7 @@ inline void REMOVE_SCRIPT_FIRE(int fire) { detail::call<void>(0x7FF548385680673F
 
 // Controls and camera
 inline void DISABLE_CONTROL_ACTION(int group, int control, bool disable) { detail::call<void>(0xFE99B66D079CF6BC, group, control, disable); }
+inline void DISABLE_ALL_CONTROL_ACTIONS(int group) { detail::call<void>(0x5F4B6931816E599B, group); } // for one frame
 inline bool IS_DISABLED_CONTROL_PRESSED(int group, int control) { return detail::call<bool>(0xE2587F8CBBD87B1D, group, control); }
 inline bool IS_DISABLED_CONTROL_JUST_PRESSED(int group, int control) { return detail::call<bool>(0x91AEF906BCA88877, group, control); }
 inline bool IS_USING_KEYBOARD_AND_MOUSE() { return detail::call<bool>(0xA571D46727E2B718, 0); }
@@ -220,6 +225,16 @@ inline void SET_CONTROL_VALUE_NEXT_FRAME(int group, int control, float value) { 
 inline Vector3 GET_FINAL_RENDERED_CAM_ROT() { return detail::call<Vector3>(0x5B4E4C817FCC2DFB, 2); }
 inline Vector3 GET_FINAL_RENDERED_CAM_COORD() { return detail::call<Vector3>(0xA200EB1EE790F448); }
 inline void SET_CAM_VIEW_MODE_FOR_CONTEXT(int situation, int view) { detail::call<void>(0x2A2173E46DAECD12, situation, view); }
+
+// A camera of our own. `lens` is how much it sees from top to bottom, in degrees.
+inline int CREATE_CAM_WITH_PARAMS(const Vector3 &place, float lens)
+{
+	constexpr int kUsualOrder = 2; // of turning
+	return detail::call<int>(0xB51194800B257161, "DEFAULT_SCRIPTED_CAMERA", place.x, place.y, place.z, 0.0f, 0.0f, 0.0f, lens, true, kUsualOrder);
+}
+inline void POINT_CAM_AT_COORD(int camera, const Vector3 &at) { detail::call<void>(0xF75497BB865F0803, camera, at.x, at.y, at.z); }
+inline void DESTROY_CAM(int camera) { detail::call<void>(0x865908C81A2C22E9, camera, false); }
+inline void RENDER_SCRIPT_CAMS(bool on) { detail::call<void>(0x07E5B515DB0636FC, on, false, 0, true, false, 0); }
 
 // Radio and sound
 inline const char *GET_PLAYER_RADIO_STATION_NAME() { return detail::call<const char *>(0xF6D733C32076AD03); }
@@ -252,6 +267,7 @@ inline void CLEAR_OVERRIDE_WEATHER() { detail::call<void>(0x338D2E3477711050); }
 inline bool DOES_TEXT_LABEL_EXIST(const char *label) { return detail::call<bool>(0xAC09CA973C564252, label); }
 // The text for a label, in the player's language. Once misnamed in the community's lists.
 inline const char *GET_FILENAME_FOR_AUDIO_CONVERSATION(const char *label) { return detail::call<const char *>(0x7B5280EBA9840C72, label); }
+inline void HIDE_HUD_AND_RADAR_THIS_FRAME() { detail::call<void>(0x719FF505F097FD20); }
 inline void DRAW_RECT(float x, float y, float width, float height, int r, int g, int b, int alpha) { detail::call<void>(0x3A618A217E5154F0, x, y, width, height, r, g, b, alpha, false); }
 inline void SET_TEXT_FONT(int font) { detail::call<void>(0x66E0276CC5F6B9DA, font); }
 inline void SET_TEXT_SCALE(float unused, float scale) { detail::call<void>(0x07C837F9A01C34C9, unused, scale); }

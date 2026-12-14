@@ -28,7 +28,7 @@ DWORD safeUntil = 0;
 
 bool sprinting(Ped player)
 {
-	return switches::superRun.on && !super_jumping() && native::IS_PED_SPRINTING(player) && !native::IS_PED_IN_ANY_VEHICLE(player, true);
+	return active(switches::superRun) && !super_jumping() && native::IS_PED_SPRINTING(player) && !native::IS_PED_IN_ANY_VEHICLE(player, true);
 }
 
 Obstacle ground_under(Ped player, const Vector3 &middle)

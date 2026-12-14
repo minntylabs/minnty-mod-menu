@@ -16,6 +16,12 @@ constexpr ULONGLONG kStartTap = 100;
 constexpr WORD kVolumeButtons = XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN;
 constexpr WORD kWithStart = XINPUT_GAMEPAD_BACK | XINPUT_GAMEPAD_DPAD_RIGHT | kVolumeButtons;
 
+// With Start, A asks for a preview, but only in the menu: otherwise it is the game's.
+bool used_with_start(WORD button, bool menuOpen)
+{
+	return (button & kWithStart) || (menuOpen && button == XINPUT_GAMEPAD_A);
+}
+
 Key menu_key(WORD button)
 {
 	switch (button)
@@ -46,7 +52,7 @@ WORD PadFilter::filter(WORD buttons, bool menuOpen, ULONGLONG now, const PadActi
 		if (button == XINPUT_GAMEPAD_START) continue;
 		if (pressed & button)
 		{
-			const bool withStart = (buttons & XINPUT_GAMEPAD_START) && (button & kWithStart);
+			const bool withStart = (buttons & XINPUT_GAMEPAD_START) && used_with_start(button, menuOpen);
 			if (withStart || menuOpen) taken |= button;
 			if (withStart)
 				press_with_start(button, now, actions);
@@ -78,6 +84,11 @@ void PadFilter::press_with_start(WORD button, ULONGLONG now, const PadActions &a
 		actions.toggleMenu();
 	else if (button == XINPUT_GAMEPAD_DPAD_RIGHT)
 		actions.skipTrack();
+	else if (button == XINPUT_GAMEPAD_A)
+	{
+		set_key(Key::Preview, true);
+		set_key(Key::Preview, false);
+	}
 	else
 	{
 		volumeChange = button == XINPUT_GAMEPAD_DPAD_UP ? kVolumeStep : -kVolumeStep;

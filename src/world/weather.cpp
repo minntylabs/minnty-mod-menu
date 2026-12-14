@@ -32,7 +32,7 @@ void set_weather(const std::string &type)
 
 void update_weather()
 {
-	const bool keep = switches::keepWeather.on && !chosen.empty();
+	const bool keep = active(switches::keepWeather) && !chosen.empty();
 	if (keep == kept) return;
 	if (keep)
 		native::SET_OVERRIDE_WEATHER(chosen.c_str());

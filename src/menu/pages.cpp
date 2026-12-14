@@ -20,7 +20,10 @@ namespace {
 
 Item switch_item(Switch &which)
 {
-	return {which.label, [&which] { flip(which); }, &which};
+	return {which.label, [&which] {
+		flip(which);
+		if (which.on && !active(which)) show_message("won't work until ALL CHEATS is on");
+	}, &which};
 }
 
 // Left and right change it, and so does choosing it, which starts again after 100%.
@@ -76,7 +79,7 @@ Page weapon_page()
 Page vehicle_page(Menu &menu)
 {
 	return {"VEHICLE", {
-		page_item(menu, "SPAWN A VEHICLE", [&menu] { return vehicle_types_page(menu, "SPAWN A VEHICLE", spawn_vehicle); }),
+		page_item(menu, "SPAWN A VEHICLE", [&menu] { return vehicle_types_page(menu, "SPAWN A VEHICLE", "SPAWN IT", spawn_vehicle); }),
 		switch_item(switches::startInSeat),
 		switch_item(switches::vehicleInvincible),
 		switch_item(switches::seatBelt),
@@ -132,5 +135,6 @@ Page main_page(Menu &menu)
 		page_item(menu, "TIME", time_page),
 		page_item(menu, "WEATHER", weather_page),
 		page_item(menu, "MISC", misc_page),
+		switch_item(switches::allCheats),
 	}};
 }

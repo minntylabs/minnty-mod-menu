@@ -32,6 +32,7 @@ Key key_for(DWORD code)
 	case VK_NUMPAD4: return Key::Left;
 	case VK_NUMPAD6: return Key::Right;
 	case VK_NUMPAD5: return Key::Select;
+	case VK_NUMPAD9: return Key::Preview;
 	case VK_NUMPAD0:
 	case VK_BACK: return Key::Back;
 	default: return Key::Count;

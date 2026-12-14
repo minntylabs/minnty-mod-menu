@@ -235,9 +235,9 @@ void update_jump(Ped player)
 		last = player;
 	}
 	// One that is under way is finished even if the switch is turned off.
-	if ((!switches::superJump.on && !jump.going) || !on_foot(player) || busy(player)) return give_up(player);
+	if ((!active(switches::superJump) && !jump.going) || !on_foot(player) || busy(player)) return give_up(player);
 	prepare_jump_pose();
-	if (jump_pressed() && switches::superJump.on) start_jump(player);
+	if (jump_pressed() && active(switches::superJump)) start_jump(player);
 	if (jump.going)
 	{
 		if (dive_pressed()) start_dive();

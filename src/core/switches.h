@@ -6,9 +6,13 @@ struct Switch
 	const char *label; // in the menu
 	const char *savedAs; // null if it goes back to normal when the game restarts
 	bool on;
+	bool independent = false; // works even while ALL CHEATS is off
 };
 
 namespace switches {
+
+// While this is off, none of the others do anything, but each remembers its setting.
+inline Switch allCheats = {"ALL CHEATS", "AllCheats", true, true};
 
 inline Switch playerInvincible = {"INVINCIBLE", "PlayerInvincible", true};
 inline Switch neverWanted = {"NEVER WANTED", "NeverWanted", false};
@@ -18,7 +22,7 @@ inline Switch allWeapons = {"ALWAYS HAVE ALL", "AlwaysHaveAllWeapons", true};
 inline Switch laserGun = {"HELLBRINGER: LASER", "LaserGun", true};
 inline Switch levitatingGun = {"UP-N-ATOMIZER: LEVITATE", "LevitatingGun", true};
 
-inline Switch startInSeat = {"START IN DRIVER'S SEAT", "StartInDriversSeat", true};
+inline Switch startInSeat = {"START IN DRIVER'S SEAT", "StartInDriversSeat", true, true};
 inline Switch vehicleInvincible = {"INVINCIBLE", "VehicleInvincible", true};
 inline Switch seatBelt = {"SEAT BELT", "SeatBelt", true};
 inline Switch jump = {"JUMP (D-PAD UP)", "Jump", true};
@@ -37,6 +41,12 @@ inline Switch stopClock = {"STOP THE CLOCK", nullptr, false};
 inline Switch keepWeather = {"KEEP THIS WEATHER", nullptr, false};
 
 } // namespace switches
+
+// Whether what it stands for should be happening.
+inline bool active(const Switch &which)
+{
+	return which.on && (which.independent || switches::allCheats.on);
+}
 
 // Puts them back as they were left when the game was last played.
 void load_switches();
