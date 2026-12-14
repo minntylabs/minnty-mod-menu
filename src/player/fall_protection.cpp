@@ -27,6 +27,7 @@ void update_fall_protection()
 	applied.update(on, [](bool apply) {
 		if (!native::DOES_ENTITY_EXIST(person)) return;
 		native::SET_PED_CAN_RAGDOLL(person, !apply);
+		native::DISABLE_PED_PAIN_AUDIO(person, apply); // screams too
 		native::SET_ENTITY_PROOFS(person, false, false, false, apply, false, false, false, false);
 	});
 	if (!on) person = 0;

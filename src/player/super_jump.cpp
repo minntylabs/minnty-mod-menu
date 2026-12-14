@@ -6,6 +6,7 @@
 #include "core/switches.h"
 #include "core/vectors.h"
 #include "player/fall_protection.h"
+#include "player/falling.h"
 #include "player/jump_pose.h"
 #include "player/parachute.h"
 
@@ -116,11 +117,7 @@ void turn_towards(Ped player, const Vector3 &direction, float seconds)
 
 void start_jump(Ped player)
 {
-	if (!jump.going)
-	{
-		jump.travel = level(native::GET_ENTITY_VELOCITY(player));
-		if (native::IS_PED_RAGDOLL(player)) native::CLEAR_PED_TASKS_IMMEDIATELY(player);
-	}
+	if (!jump.going) jump.travel = level(native::GET_ENTITY_VELOCITY(player));
 	put_parachute_away(player);
 	jump.going = true;
 	jump.diving = false;
@@ -135,13 +132,11 @@ void start_dive()
 	jump.lastMoved = GetTickCount();
 }
 
-// In case the game has started it all the same, such as with a reserve parachute
-// or when jumping out of a skydive
-void stop_skydiving(Ped player)
+// The game's falling would take over from the pose and the speeds set here.
+void keep_control(Ped player)
 {
-	if (!native::IS_PED_IN_PARACHUTE_FREE_FALL(player)) return;
-	native::CLEAR_PED_TASKS_IMMEDIATELY(player);
-	drop_jump_pose(player); // so that it is taken up again at once
+	block_falling(player);
+	if (stop_falling(player)) drop_jump_pose(player); // so that it is taken up again at once
 }
 
 // From the feet. Only looks as far as is needed to land this frame or the next.
@@ -197,9 +192,9 @@ bool fly(Ped player)
 			jump.rise = std::max(jump.rise, -height / seconds); // to touch down, not crash through
 		}
 	}
+	keep_control(player);
 	set_velocity(player, make_vector(jump.travel.x, jump.travel.y, jump.rise));
 	jump.rise = std::max(jump.rise - kGravity * seconds, -kFastestFall);
-	stop_skydiving(player);
 	hold_jump_pose(player);
 	return false;
 }

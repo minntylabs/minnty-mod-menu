@@ -468,6 +468,7 @@ void test_levitating_gun()
 
 void test_super_jump()
 {
+	constexpr UINT64 kFrameFlag = 0xC1E8A365BF3B29F2;
 	constexpr UINT64 kCanGoLimp = 0xB128377056A54E2A, kPlayAnimation = 0xEA47FE3719165B94, kClearTasks = 0xAAA34F8A7CB32098;
 	world.cars.clear();
 	world.inVehicle = 0;
@@ -511,6 +512,14 @@ void test_super_jump()
 	Sleep(200);
 	frames(180); // until falling
 	CHECK(velocity.z < -4 && calls[kClearTasks].empty());
+	CHECK(calls[kFrameFlag].size() == 180 && calls[kFrameFlag][0][1] == 150); // the game's own falling is blocked
+	world.falling = true; // all the same
+	frames(1);
+	CHECK(!world.falling && velocity.z < -4 && calls[kPlayAnimation].size() == 1);
+	tap();
+	CHECK(velocity.z > 23); // another, while coming down
+	Sleep(200);
+	frames(180);
 	world.airborne = false;
 	frames(1);
 	CHECK(speed(velocity) < 0.01f && calls[kClearTasks].size() == 1); // stops dead
@@ -594,7 +603,7 @@ void test_super_jump_dive_and_parachute()
 
 void test_super_run()
 {
-	constexpr UINT64 kMoveRate = 0x085BF80FA50A39D1, kLegs = 0x6DB47AA77FD94E09, kCanGoLimp = 0xB128377056A54E2A;
+	constexpr UINT64 kMoveRate = 0x085BF80FA50A39D1, kCanGoLimp = 0xB128377056A54E2A;
 	world.inVehicle = 0;
 	world.sprinting = true;
 	frames(1);
@@ -604,12 +613,21 @@ void test_super_run()
 	CHECK(shows("SUPER RUN (A)"));
 	press(VK_F9);
 	frames(1);
-	CHECK(calls[kMoveRate].size() == 1 && as_float(calls[kMoveRate][0][1]) == 3.5f);
+	CHECK(calls[kMoveRate].size() == 1 && as_float(calls[kMoveRate][0][1]) == 1.15f);
 	CHECK(calls[kCanGoLimp].size() == 1 && !(calls[kCanGoLimp][0][1] & 1));
+	Vec &velocity = world.cars[kPlayerPed].velocity;
+	CHECK(velocity.y > 7 && velocity.y < 10);
+	frames(60);
+	CHECK(std::fabs(velocity.y - 24.5f) < 0.1f && velocity.z == 0); // 3.5 times as fast, level with the ground
+	velocity = {};
+	world.materialInLaser = 1; // a wall
+	frames(1);
+	CHECK(speed(velocity) == 0);
+	world.materialInLaser = 0;
 	world.sprinting = false;
 	world.airborne = true; // off an edge
 	frames(1);
-	CHECK(calls[kMoveRate].empty() && as_float(calls[kLegs][0][1]) == 1);
+	CHECK(calls[kMoveRate].empty());
 	for (int i = 0; i < 3; i++)
 	{
 		Sleep(250);

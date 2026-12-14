@@ -1,4 +1,4 @@
-// Keeps the player from being hurt, or going limp, by falls and knocks at the
+// Keeps the player from being hurt, screaming or going limp, by falls and knocks at the
 // speeds that the super jump and super run reach.
 #pragma once
 

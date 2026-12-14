@@ -64,7 +64,6 @@ inline void SET_PLAYER_WANTED_LEVEL(Player player, int stars, bool notInMissions
 inline void SET_PLAYER_WANTED_LEVEL_NOW(Player player, bool notInMissions) { detail::call<void>(0xE0A7D1E497FFCD6F, player, notInMissions); }
 inline void CLEAR_PLAYER_WANTED_LEVEL(Player player) { detail::call<void>(0xB302540597885499, player); }
 inline void RESET_PLAYER_STAMINA(Player player) { detail::call<void>(0xA6F312FCCE9C1DFE, player); }
-inline void SET_RUN_SPRINT_MULTIPLIER_FOR_PLAYER(Player player, float multiplier) { detail::call<void>(0x6DB47AA77FD94E09, player, multiplier); }
 
 // People
 inline bool IS_PED_IN_ANY_VEHICLE(Ped ped, bool countGettingIn) { return detail::call<bool>(0x997ABD671D25CA0B, ped, countGettingIn); }
@@ -75,6 +74,9 @@ inline void SET_PED_INTO_VEHICLE(Ped ped, Vehicle vehicle, int seat) { detail::c
 inline void SET_PED_CONFIG_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0x1913FE4CBF41C463, ped, flag, on); }
 inline void SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE(Ped ped, int when) { detail::call<void>(0x7A6535691B477C48, ped, when); }
 
+inline void SET_PED_RESET_FLAG(Ped ped, int flag, bool on) { detail::call<void>(0xC1E8A365BF3B29F2, ped, flag, on); } // for one frame
+inline bool GET_IS_TASK_ACTIVE(Ped ped, int task) { return detail::call<bool>(0xB0760331C7AA4155, ped, task); }
+inline void DISABLE_PED_PAIN_AUDIO(Ped ped, bool disable) { detail::call<void>(0xA9A41C1E940FB0E8, ped, disable); }
 inline bool GET_PED_CONFIG_FLAG(Ped ped, int flag) { return detail::call<bool>(0x7EE53118C892B513, ped, flag, true); }
 inline bool SET_PED_TO_RAGDOLL(Ped ped, int least, int most, int kind) { return detail::call<bool>(0xAE99FB955581844A, ped, least, most, kind, false, false, false); }
 inline void SET_PED_CAN_RAGDOLL(Ped ped, bool can) { detail::call<void>(0xB128377056A54E2A, ped, can); }

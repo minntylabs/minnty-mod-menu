@@ -49,7 +49,7 @@ On the keyboard:
 | | NEVER WANTED | The police never come after the player. Off at first, and best left off in missions about the police |
 | | LOSE A WANTED STAR | One star fewer |
 | | SUPER JUMP (X) | On foot, the jump button jumps very high, instead of the normal jump or climbing over things. Works in the air too, and again as soon as the player lands. Until landing the left stick steers and speeds up. B, or left Ctrl, comes straight down fast. Falling from such a jump does no harm, and the parachute is put away until landing. Off at first |
-| | SUPER RUN (A) | Sprinting on foot is several times faster and never tires the player. Running into things or off edges does no harm. Off at first |
+| | SUPER RUN (A) | Sprinting on foot is several times faster and never tires the player. The legs move only slightly faster than normal. Running into things or off edges does no harm. Off at first |
 | WEAPON | ALWAYS HAVE ALL | Every two seconds, replaces any that are missing |
 | | GIVE ALL NOW | Also fills up the ones the player has |
 | | HELLBRINGER: LASER | The Unholy Hellbringer, a ray gun, fires the laser wherever the crosshair points, for as long as the trigger is held. Only on foot |

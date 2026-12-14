@@ -95,6 +95,7 @@ void answer()
 	case 0xBF0FD6E56C964FCB: world.weapons[arguments[1]] = static_cast<int>(arguments[2]); break;
 	case 0x4899CB088EDF59B8: world.weapons.erase(arguments[1]); break;     // REMOVE_WEAPON_FROM_PED
 	case 0x7DCE8BDA0F1C1200: result[0] = world.skydiving; break;          // IS_PED_IN_PARACHUTE_FREE_FALL
+	case 0xB0760331C7AA4155: result[0] = world.falling && arguments[1] == 423; break; // GET_IS_TASK_ACTIVE
 	case 0x57E457CD2C0FC168: result[0] = world.sprinting; break;          // IS_PED_SPRINTING
 	case 0x7239B21A38F536BA: result[0] = 1; break;                        // DOES_ENTITY_EXIST
 	case 0x886E37EC497200B6: result[0] = world.airborne; break;           // IS_ENTITY_IN_AIR
@@ -126,6 +127,7 @@ void answer()
 	case 0xE2587F8CBBD87B1D: result[0] = arguments[1] == 74 ? world.laserButton : arguments[1] == 24 ? world.trigger : arguments[1] == 22 ? world.jumpButton : world.boostButton; break;
 	case 0x6AC7003FA6E5575E: result[0] = world.cars.count(static_cast<int>(arguments[0])) && !car().person; break; // IS_ENTITY_A_VEHICLE
 	case 0x524AC5ECEA15343E: result[0] = arguments[0] == kPlayerPed || (world.cars.count(static_cast<int>(arguments[0])) && car().person); break; // IS_ENTITY_A_PED
+	case 0xAAA34F8A7CB32098: world.falling = false; break;                // CLEAR_PED_TASKS_IMMEDIATELY
 	case 0x47E4E977581C5B55: result[0] = car().limp; break;               // IS_PED_RAGDOLL
 	case 0xAE99FB955581844A: car().limp = true; break;                    // SET_PED_TO_RAGDOLL
 	case 0xADF692B254977C0C: if (world.weapons.count(arguments[1])) world.gun = arguments[1]; break; // SET_CURRENT_PED_WEAPON
